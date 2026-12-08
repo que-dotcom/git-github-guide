@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>困ったとき・コマンド早見表｜はじめての Git と GitHub</title>
+<meta name="description" content="Git と GitHub でよくあるエラーの直し方と、コマンドの早見表。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html">基礎</a></li>
+    <li><a href="ouyou.html">応用</a></li>
+    <li><a href="hatten.html">発展</a></li>
+    <li><a href="kyodo.html">共同開発</a></li>
+    <li><a href="komattara.html" aria-current="page">困ったとき</a></li>
+  </ul>
+  <label class="who">あなたのGitHubユーザー名 <input id="gh-user" placeholder="例: hokkai-taro" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="このページの内容"><h2>このページ</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">HELP</p>
+  <h1>困ったとき・コマンド早見表</h1>
+  <p class="lead">よくあるつまずきと直し方、そしてこのサイトで使ったコマンドの一覧です。困ったら、まず <code>git status</code> を打って、今の状態を確かめましょう。</p>
+</div>
+
+<section class="step" id="q1" data-nocheck>
+<h2><span class="no">Q</span>よくあるつまずき</h2>
+
+<details class="trouble"><summary>fatal: not a git repository（Git のリポジトリではありません）</summary><div>
+<p>リポジトリのフォルダの外でコマンドを打っています。ターミナルの左の場所を見て、リポジトリのフォルダに移動します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>cd $HOME\github\git-practice</code></pre></div></div></details>
+
+<details class="trouble"><summary>画面の下に「:」や「(END)」が出て、何も打てなくなった</summary><div>
+<p>長い表示を1画面ずつ見せるモードです。<kbd>q</kbd> キーを押すと戻ります。<kbd>Space</kbd> で次のページ、<kbd>↑</kbd><kbd>↓</kbd> で1行ずつ動きます。</p></div></details>
+
+<details class="trouble"><summary>よく分からない編集画面（黒い画面に ~ が並ぶなど）が開いて戻れない</summary><div>
+<p>Vim というエディタが開いています。<kbd>Esc</kbd> を押してから <code>:q!</code> と打って <kbd>Enter</kbd> で抜けられます。手順 07 の <code>git config --global core.editor "code --wait"</code> をしておくと、代わりに VS Code が開くようになります。VS Code が開いたときは、内容を確認して保存し、そのタブを閉じると Git の続きが進みます。</p></div></details>
+
+<details class="trouble"><summary>push したら「rejected」「fetch first」「non-fast-forward」と言われた</summary><div>
+<p>GitHub 側に、あなたの手元にない新しいコミットがあります。先に取り込んでから送ります。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git pull
+git push</code></pre></div>
+<p><code>git pull</code> でコンフリクトが起きたら、<a href="ouyou.html#s21">手順 21</a> と同じように直します。</p></div></details>
+
+<details class="trouble"><summary>push したら「Permission denied」「403」と言われた</summary><div>
+<p>そのリポジトリに書きこむ権限がありません。招待を受けたか確認します（<a href="kiso.html#s08">手順 08</a>）。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh api "repos/{owner}/{repo}" --jq .permissions.push
+gh auth status</code></pre></div>
+<p>1行目が <code>false</code> なら招待がまだです。2行目で、ちがうアカウントでログインしていないかも確かめます。</p></div></details>
+
+<details class="trouble"><summary>ブランチを切り替えようとしたら「Your local changes ... would be overwritten」と言われた</summary><div>
+<p>コミットしていない変更があります。変更を残すならコミットしてから切り替えます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status
+git add .
+git commit -m "作業の途中"
+git switch 切り替えたいブランチ</code></pre></div>
+<p>その変更がいらないなら、<code>git restore ファイル名</code> で最後のコミットの状態に戻せます（<b>戻した変更は取り返せない</b>ので注意）。</p></div></details>
+
+<details class="trouble"><summary>main で作業してしまった（まだコミットしていない）</summary><div>
+<p>コミット前なら、そのままブランチを作れば変更ごと移れます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch -c 新しいブランチ名</code></pre></div></div></details>
+
+<details class="trouble"><summary>main にコミットしてしまった（まだ push していない）</summary><div>
+<p>今の状態から新しいブランチを作り、main を GitHub の main と同じ位置に戻します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch -c 新しいブランチ名
+git switch main
+git reset --hard origin/main
+git switch 新しいブランチ名</code></pre></div>
+<p>コミットは新しいブランチに残っています。<code>git reset --hard</code> はコミットしていない変更を消すコマンドなので、<b>先に <code>git status</code> で変更が残っていないこと</b>を確かめてから使ってください。</p></div></details>
+
+<details class="trouble"><summary>コミットメッセージをまちがえた（まだ push していない）</summary><div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git commit --amend -m "正しいメッセージ"</code></pre></div>
+<p>直前のコミットのメッセージを書きかえます。push したあとのコミットには使わないでください（ほかの人の記録とずれます）。</p></div></details>
+
+<details class="trouble"><summary>「LF will be replaced by CRLF」と表示された</summary><div>
+<p>Windows と Mac・Linux で改行の文字がちがうため、Git が自動でそろえますというお知らせです。エラーではないので、そのまま進めてかまいません。</p></div></details>
+
+<details class="trouble"><summary>コミットしたのに GitHub に出てこない</summary><div>
+<p>コミットは自分のパソコンの中の記録です。<code>git push</code> をして初めて GitHub に届きます。<code>git status</code> で「Your branch is ahead of 'origin/...' by 1 commit」と出ていたら、push がまだです。</p></div></details>
+
+<details class="trouble"><summary>git や gh、code が「認識されません」</summary><div>
+<p>インストールしたあと、ターミナルや VS Code を開き直していないことが多いです。VS Code のウィンドウをすべて閉じて開き直し、それでもだめならパソコンを再起動します。</p></div></details>
+
+<details class="trouble"><summary>PowerShell で "@me" や {owner} がうまく動かない</summary><div>
+<p>PowerShell では <code>@</code> や <code>{ }</code> に特別な意味があります。このサイトのように <code>"@me"</code>、<code>"repos/{owner}/{repo}"</code> と、<b>ダブルクォーテーションで囲んで</b>打ってください。</p></div></details>
+
+<details class="trouble"><summary>Pages の URL を開くと 404 になる</summary><div>
+<ul>
+  <li>Pages をオンにしてから1〜2分は表示されません。<code>gh api "repos/{owner}/{repo}/pages" --jq .status</code> が <code>built</code> になるまで待ちます。</li>
+  <li>リポジトリのいちばん上の階層に <code>index.html</code> があるか確かめます（名前は小文字で <code>index.html</code>）。</li>
+  <li>URL は <code>https://ユーザー名.github.io/リポジトリ名/</code> です。リポジトリ名の大文字・小文字も合わせます。</li>
+  <li>無料プランで private にしていると公開されません。</li>
+</ul></div></details>
+
+<details class="trouble"><summary>パスワードや APIキーを push してしまった</summary><div>
+<p><b>すぐに、その鍵やパスワードを発行元で無効にして、新しいものに作り直してください。</b>ファイルを消してコミットしても、過去の記録に残っているので、だれかに見られた可能性があります。そのあとで先生やチームに相談しましょう。</p></div></details>
+</section>
+
+<section class="step" id="q2" data-nocheck>
+<h2><span class="no">≡</span>コマンド早見表</h2>
+<h3>状態を見る</h3>
+<div class="tbl"><table>
+<tr><th>コマンド</th><th>すること</th></tr>
+<tr><td><code>git status</code></td><td>今のブランチと、変更されたファイルの一覧</td></tr>
+<tr><td><code>git diff</code></td><td>まだ add していない変更の中身</td></tr>
+<tr><td><code>git diff --staged</code></td><td>add 済み・コミット前の変更の中身</td></tr>
+<tr><td><code>git log --oneline --graph</code></td><td>コミットの記録を、枝分かれの線つきで</td></tr>
+<tr><td><code>git branch</code></td><td>手元のブランチの一覧（<code>*</code> が今いるブランチ）</td></tr>
+</table></div>
+<h3>記録して送る</h3>
+<div class="tbl"><table>
+<tr><th>コマンド</th><th>すること</th></tr>
+<tr><td><code>git switch -c 名前</code></td><td>ブランチを作って移る</td></tr>
+<tr><td><code>git switch 名前</code></td><td>ブランチを移る</td></tr>
+<tr><td><code>git add ファイル</code></td><td>コミットする変更を選ぶ（<code>git add .</code> で全部）</td></tr>
+<tr><td><code>git commit -m "説明"</code></td><td>記録する</td></tr>
+<tr><td><code>git push -u origin HEAD</code></td><td>今のブランチを初めて GitHub に送る（2回目からは <code>git push</code>）</td></tr>
+<tr><td><code>git pull</code></td><td>GitHub の新しいコミットを取り込む</td></tr>
+<tr><td><code>git merge main</code></td><td>main の変更を今のブランチに取り込む</td></tr>
+<tr><td><code>git branch -d 名前</code></td><td>取り込み済みのブランチを消す</td></tr>
+</table></div>
+<h3>GitHub CLI（gh）</h3>
+<div class="tbl"><table>
+<tr><th>コマンド</th><th>すること</th></tr>
+<tr><td><code>gh repo clone 持ち主/名前</code></td><td>リポジトリをクローン</td></tr>
+<tr><td><code>gh repo create 名前 --public（--private） --add-readme --clone</code></td><td>リポジトリを作ってクローン</td></tr>
+<tr><td><code>gh browse</code></td><td>今のリポジトリをブラウザで開く</td></tr>
+<tr><td><code>gh pr create --base main --title "..." --body "..."</code></td><td>PR を出す</td></tr>
+<tr><td><code>gh pr list</code> ／ <code>gh pr view 番号</code> ／ <code>gh pr diff 番号</code></td><td>PR の一覧・中身・差分</td></tr>
+<tr><td><code>gh pr review 番号 --approve</code></td><td>PR を承認</td></tr>
+<tr><td><code>gh pr checks --watch</code></td><td>自動チェックの結果を待って見る</td></tr>
+<tr><td><code>gh pr merge 番号 --merge --delete-branch</code></td><td>PR をマージしてブランチを消す</td></tr>
+<tr><td><code>gh issue create</code> ／ <code>gh issue list</code></td><td>Issue を作る・一覧</td></tr>
+<tr><td><code>gh issue develop 番号 --checkout</code></td><td>Issue につながったブランチを作って移る</td></tr>
+<tr><td><code>gh run list</code> ／ <code>gh run view --log-failed</code></td><td>Actions の結果・失敗の理由</td></tr>
+</table></div>
+</section>
+
+<nav class="pager">
+  <a href="kyodo.html"><small>← 前の章</small>共同開発：チームで作る</a>
+  <a class="next" href="./"><small>最初へ →</small>はじめに</a>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

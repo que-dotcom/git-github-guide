@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基礎：準備からはじめての push まで｜はじめての Git と GitHub</title>
+<meta name="description" content="GitHub アカウントの作成、VS Code・Git・GitHub CLI の導入、クローン、ブランチ、差分の確認、push までを順番に。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html" aria-current="page">基礎</a></li>
+    <li><a href="ouyou.html">応用</a></li>
+    <li><a href="hatten.html">発展</a></li>
+    <li><a href="kyodo.html">共同開発</a></li>
+    <li><a href="komattara.html">困ったとき</a></li>
+  </ul>
+  <label class="who">あなたのGitHubユーザー名 <input id="gh-user" placeholder="アカウントを作ったら入力" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="この章の手順"><h2>基礎の手順</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">STAGE 1 / 基礎　手順 01〜16</p>
+  <h1>準備から、はじめての push まで</h1>
+  <p class="lead">GitHub のアカウントを作り、道具をパソコンに入れ、先生のリポジトリを手元にコピーして、自分のブランチで編集した結果を GitHub に送るところまで進みます。</p>
+</div>
+
+<!-- 01 -->
+<section class="step" id="s01">
+<h2><span class="no">01</span>Git と GitHub のちがいを知る</h2>
+<p>最初に、これから使う2つの名前を整理しておきます。似ていますが別のものです。</p>
+<ul>
+  <li><b>Git（ギット）</b>：パソコンの中で動く「変更の記録係」。ファイルをいつ・だれが・どう変えたかを記録し、いつでも前の状態に戻れるようにします。</li>
+  <li><b>GitHub（ギットハブ）</b>：Git の記録をインターネット上に置いておく場所。みんなで同じ記録を共有し、変更を見せ合ったり取り込んだりできます。</li>
+</ul>
+<figure class="fig">
+<svg viewBox="0 0 720 270" role="img" aria-label="あなたのPCと仲間のPCが GitHub 上のリポジトリと push・clone・pull でつながる図">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker>
+    <marker id="a1c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b7a84"/></marker>
+  </defs>
+  <rect class="boxs-ac" x="20" y="18" width="250" height="104" rx="10"/>
+  <text x="38" y="46" class="b">あなたのPC</text>
+  <rect class="boxs" x="38" y="60" width="214" height="44" rx="6"/>
+  <text x="52" y="87" class="small">作業フォルダ ＋ Git の記録</text>
+  <rect class="boxs-dim" x="20" y="148" width="250" height="104" rx="10"/>
+  <text x="38" y="176" class="b">仲間のPC</text>
+  <rect class="boxs" x="38" y="190" width="214" height="44" rx="6"/>
+  <text x="52" y="217" class="small">作業フォルダ ＋ Git の記録</text>
+  <rect class="boxs" x="470" y="66" width="230" height="140" rx="10"/>
+  <text x="490" y="96" class="b">GitHub</text>
+  <text x="490" y="117" class="small">インターネット上の共有の置き場所</text>
+  <rect class="boxs-dim" x="490" y="134" width="190" height="50" rx="6"/>
+  <text x="506" y="164" class="mono">リポジトリ</text>
+  <path class="ln-ac" d="M270 52 C370 52 390 96 466 100" marker-end="url(#a1c)"/>
+  <text x="330" y="44" class="ac b mono">push（送る）</text>
+  <path class="ln" d="M468 128 C380 128 360 98 274 92" marker-end="url(#a1)"/>
+  <text x="300" y="150" class="mono">clone / pull（受け取る）</text>
+  <path class="ln-dim" d="M274 206 C380 206 390 178 466 176" marker-end="url(#a1)" marker-start="url(#a1)"/>
+  <text x="318" y="230" class="small">仲間も同じリポジトリとやりとりする</text>
+</svg>
+<figcaption>自分のパソコンで記録した変更を GitHub に送り（push）、仲間はそれを受け取る（pull）。</figcaption>
+</figure>
+<h3>よく出てくる言葉</h3>
+<div class="tbl"><table>
+<tr><th>言葉</th><th>意味</th></tr>
+<tr><td>リポジトリ</td><td>1つのプロジェクトのファイルと、その変更の記録をまとめた入れ物。</td></tr>
+<tr><td>コミット</td><td>「ここまでの変更」を1つの記録として保存すること。ゲームのセーブのようなもの。</td></tr>
+<tr><td>ブランチ</td><td>記録の枝分かれ。本流（<code>main</code>）を壊さずに、自分用の枝で作業できる。</td></tr>
+<tr><td>クローン</td><td>GitHub 上のリポジトリを、記録ごと自分のパソコンにコピーすること。</td></tr>
+<tr><td>プッシュ（push）</td><td>自分のパソコンのコミットを GitHub に送ること。</td></tr>
+<tr><td>プル（pull）</td><td>GitHub にある新しいコミットを自分のパソコンに取り込むこと。</td></tr>
+<tr><td>プルリクエスト</td><td>「自分のブランチの変更を main に取り込んでください」というお願い。応用の章で使う。</td></tr>
+</table></div>
+</section>
+
+<!-- 02 -->
+<section class="step" id="s02">
+<h2><span class="no">02</span>GitHub のアカウントを作る</h2>
+<p class="goal">GitHub に登録し、ログインできるようにする。</p>
+<ol>
+  <li>ブラウザで <a href="https://github.com/signup" target="_blank" rel="noopener">https://github.com/signup</a> を開きます。</li>
+  <li><b>メールアドレス</b>を入れます。あとで確認のメールが届くので、ふだん見られるアドレスにします。</li>
+  <li><b>パスワード</b>を決めます。「15文字以上」か「8文字以上で、数字と英小文字を両方ふくむ」のどちらかが必要です。</li>
+  <li><b>ユーザー名（Username）</b>を決めます。使えるのは半角の英数字とハイフン（<code>-</code>）だけです。ユーザー名は誰でも見られる場所に出るので、本名でなくてかまいません。</li>
+  <li>画面の指示にしたがって進み、本人確認のパズルに答えます。</li>
+  <li>メールに届いた確認コードを入力すると、アカウントができあがります。プランを聞かれたら <span class="ui">Free</span>（無料）を選びます。</li>
+</ol>
+<div class="box tip"><span class="t">2要素認証（2FA）について</span>
+<p>GitHub から「2要素認証を設定してください」と表示されたら、案内にしたがって設定します。スマホの認証アプリ（Microsoft Authenticator、Google Authenticator など）を使うのがかんたんです。途中で表示される<b>リカバリーコード</b>は、スマホをなくしたときにログインするための大事な鍵なので、必ず保存しておきます。</p>
+</div>
+<div class="box warn"><span class="t">ここが大事：ユーザー名を先生に伝える</span>
+<p>アカウントができたら、<b>作ったユーザー名を先生に教えてください。</b>先生があなたを練習用のリポジトリ（<code>que-dotcom/git-practice</code>）に招待します。招待を受けると、そのリポジトリに書きこめるようになります（手順 08）。</p>
+<p>あわせて、このページのいちばん上の欄「あなたのGitHubユーザー名」にも入力しておくと、この先のコマンドに出てくる <i class=ph data-ph=user>ユーザー名</i> が自動であなたの名前に変わります。</p>
+</div>
+</section>
+
+<!-- 03 -->
+<section class="step" id="s03">
+<h2><span class="no">03</span>道具を3つ入れる（VS Code・Git・GitHub CLI）</h2>
+<p class="goal">文字を書く道具（VS Code）、記録係（Git）、GitHub をコマンドで操作する道具（GitHub CLI）をインストールする。</p>
+<p>Windows には <b>winget</b>（ウィンゲット）という「コマンドでアプリを入れる仕組み」が最初から入っています。これを使うと3つまとめて入れられます。</p>
+<ol>
+  <li>画面左下のスタートボタンを<b>右クリック</b>し、<span class="ui">ターミナル</span>（Windows 10 では <span class="ui">Windows PowerShell</span>）を選びます。黒か青の画面が開きます。</li>
+  <li>下の3行をコピーして貼り付け（<kbd>Ctrl</kbd>+<kbd>V</kbd>）、<kbd>Enter</kbd> を押します。1行ずつでもかまいません。</li>
+</ol>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>winget install --id Microsoft.VisualStudioCode -e --accept-source-agreements --accept-package-agreements
+winget install --id Git.Git -e --accept-source-agreements --accept-package-agreements
+winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements</code></pre></div>
+<ul>
+  <li><code>--id ...</code> はどのアプリを入れるか、<code>-e</code> は名前が完全に一致するものだけを選ぶ、という意味です。</li>
+  <li><code>--accept-...-agreements</code> は「利用規約に同意します」という意味です。</li>
+  <li>途中で「このアプリがデバイスに変更を加えることを許可しますか？」と出たら <span class="ui">はい</span> を押します。</li>
+</ul>
+<div class="out"><div class="cmd-h">うまくいったときの表示の例（1つ分）</div><pre>Found Git [Git.Git] Version 2.56.1.2
+...
+<b>Successfully installed</b></pre></div>
+<p>3つとも <code>Successfully installed</code>（インストールしました）が出たら、<b>このターミナルを閉じます</b>。閉じて開き直すことで、新しく入った道具が使えるようになります。</p>
+<details class="trouble"><summary>「winget は認識されません」と出た</summary><div>
+<p>Microsoft Store を開いて「アプリ インストーラー」を検索し、<span class="ui">更新</span> してからやり直します。それでも使えないときは、公式サイトから1つずつダウンロードして、表示される選択肢はすべてそのまま（初期設定のまま）で進めてかまいません。</p>
+<ul>
+  <li>VS Code：<a href="https://code.visualstudio.com/" target="_blank" rel="noopener">https://code.visualstudio.com/</a></li>
+  <li>Git：<a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">https://git-scm.com/downloads/win</a></li>
+  <li>GitHub CLI：<a href="https://cli.github.com/" target="_blank" rel="noopener">https://cli.github.com/</a></li>
+</ul></div></details>
+<details class="trouble"><summary>学校のパソコンで「管理者の権限が必要です」と出た</summary><div>
+<p>パソコンの管理者しかインストールできない設定になっています。先生に相談してください。</p></div></details>
+</section>
+
+<!-- 04 -->
+<section class="step" id="s04">
+<h2><span class="no">04</span>VS Code を日本語にして、拡張機能を入れる</h2>
+<p class="goal">VS Code を開き、日本語化と、Git を見やすくする拡張機能を入れる。</p>
+<ol>
+  <li>スタートメニューから <b>Visual Studio Code</b> を開きます。</li>
+  <li>上のメニューの <span class="ui">Terminal</span> → <span class="ui">New Terminal</span> を選びます。画面の下にターミナル（コマンドを打つ場所）が開きます。<br>このサイトのコマンドは、<b>これから全部この VS Code の中のターミナルで打ちます。</b></li>
+  <li>下の4行をコピーして貼り付け、<kbd>Enter</kbd> を押します。</li>
+</ol>
+<div class="cmd"><div class="cmd-h">PowerShell（VS Code のターミナル）</div><pre><code>code --install-extension MS-CEINTL.vscode-language-pack-ja
+code --install-extension GitHub.vscode-pull-request-github
+code --install-extension mhutchie.git-graph
+code --install-extension ms-vscode.live-server</code></pre></div>
+<div class="tbl"><table>
+<tr><th>拡張機能</th><th>何に使う？</th></tr>
+<tr><td>Japanese Language Pack</td><td>VS Code のメニューを日本語にする。</td></tr>
+<tr><td>GitHub Pull Requests</td><td>プルリクエストを VS Code の中で見たり、コメントしたりできる。</td></tr>
+<tr><td>Git Graph</td><td>ブランチの枝分かれを図で見られる。</td></tr>
+<tr><td>Live Preview</td><td>作った Web ページを VS Code の中で表示して確認できる（共同開発の章で使う）。</td></tr>
+</table></div>
+<ol start="4">
+  <li>右下に「表示言語を変更して再起動」のような案内が出たら押します。出なかったら VS Code を閉じて開き直します。メニューが日本語になれば成功です。</li>
+</ol>
+<details class="trouble"><summary>「code は認識されません」と出た</summary><div>
+<p>VS Code をいったん全部閉じて開き直してください。それでもだめなら、左のバーの四角が4つのアイコン（拡張機能、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>）を開き、上の表の名前で検索して <span class="ui">Install</span> を押しても同じです。</p></div></details>
+<details class="trouble"><summary>日本語にならない</summary><div>
+<p><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> を押し、<code>Configure Display Language</code> と打って選び、<code>日本語 (ja)</code> を選んで再起動します。</p></div></details>
+</section>
+
+<!-- 05 -->
+<section class="step" id="s05">
+<h2><span class="no">05</span>入ったか確かめる</h2>
+<p class="goal">Git と GitHub CLI が使えることを確認する。</p>
+<p>VS Code の上のメニュー <span class="ui">ターミナル</span> → <span class="ui">新しいターミナル</span> でターミナルを開き、次を打ちます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git --version
+gh --version</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例（数字は時期によって変わります）</div><pre>git version 2.56.1.windows.1
+gh version 2.106.1 (2026-11-20)
+https://github.com/cli/cli/releases/tag/v2.106.1</pre></div>
+<p>バージョン（版の番号）が出れば成功です。</p>
+<details class="trouble"><summary>「git（または gh）という用語は認識されません」と出た</summary><div>
+<p>インストール前から開いていた VS Code では、新しい道具が見えないことがあります。VS Code のウィンドウを<b>すべて</b>閉じて開き直してください。それでもだめならパソコンを再起動します。</p></div></details>
+</section>
+
+<!-- 06 -->
+<section class="step" id="s06">
+<h2><span class="no">06</span>GitHub CLI で GitHub にログインする</h2>
+<p class="goal">パソコンの Git と GitHub CLI が、あなたの GitHub アカウントを使えるようにする。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh auth login</code></pre></div>
+<p>質問が順番に出てきます。<kbd>↑</kbd><kbd>↓</kbd> キーで選び、<kbd>Enter</kbd> で決定します。</p>
+<div class="tbl"><table>
+<tr><th>出てくる質問</th><th>選ぶもの</th></tr>
+<tr><td>Where do you use GitHub?（どこの GitHub？）</td><td><code>GitHub.com</code></td></tr>
+<tr><td>What is your preferred protocol for Git operations on this host?（通信のしかた）</td><td><code>HTTPS</code></td></tr>
+<tr><td>Authenticate Git with your GitHub credentials?（Git にもこのログインを使う？）</td><td><code>Yes</code></td></tr>
+<tr><td>How would you like to authenticate GitHub CLI?（ログインの方法）</td><td><code>Login with a web browser</code></td></tr>
+</table></div>
+<ol>
+  <li><code>First copy your one-time code: XXXX-XXXX</code> と8文字のコードが表示されるので、メモするかコピーします。</li>
+  <li><kbd>Enter</kbd> を押すとブラウザが開きます。GitHub にログインしていなければログインします。</li>
+  <li>コードを入力して <span class="ui">Continue</span>、次の画面で <span class="ui">Authorize github</span> を押します。</li>
+  <li>ターミナルに戻ると、ログイン完了の表示が出ています。</li>
+</ol>
+<div class="out"><div class="cmd-h">表示の例</div><pre>✓ Authentication complete.
+- gh config set -h github.com git_protocol https
+✓ Configured git protocol
+✓ Logged in as <i class=ph data-ph=user>ユーザー名</i></pre></div>
+<p>確認のために次を打ちます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh auth status</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>github.com
+  <b>✓ Logged in to github.com account <i class=ph data-ph=user>ユーザー名</i></b> (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************
+  - Token scopes: 'gist', 'read:org', 'repo'</pre></div>
+<div class="box warn"><span class="t">Token（トークン）は人に見せない</span><p>トークンはパスワードと同じはたらきをする合い言葉です。表示では隠されていますが、もし全部見えている画面があったら、スクリーンショットなどで人に渡さないでください。</p></div>
+</section>
+
+<!-- 07 -->
+<section class="step" id="s07">
+<h2><span class="no">07</span>Git に名前とメールアドレスを登録する</h2>
+<p class="goal">コミット（記録）に残る「だれが変更したか」を設定し、使いやすい初期設定をする。</p>
+<p>コミットには名前とメールアドレスが記録され、GitHub に送ると<b>誰でも見られる</b>状態になります。そこで本当のメールアドレスの代わりに、GitHub が用意している「公開用のメールアドレス（noreply アドレス）」を使います。下をまとめてコピーして貼り付ければ、自動で設定されます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>$id = gh api user --jq .id
+$login = gh api user --jq .login
+git config --global user.name $login
+git config --global user.email "${id}+${login}@users.noreply.github.com"
+git config --global init.defaultBranch main
+git config --global core.editor "code --wait"
+git config --global pull.rebase false</code></pre></div>
+<div class="tbl"><table>
+<tr><th>行</th><th>していること</th></tr>
+<tr><td>1〜2行目</td><td>GitHub からあなたの番号（ID）とユーザー名を取ってくる。</td></tr>
+<tr><td><code>user.name</code></td><td>コミットに残る名前を、GitHub のユーザー名にする。</td></tr>
+<tr><td><code>user.email</code></td><td>コミットに残るメールを、公開用の noreply アドレスにする。本当のアドレスは公開されない。</td></tr>
+<tr><td><code>init.defaultBranch main</code></td><td>新しく作るリポジトリの最初のブランチ名を <code>main</code> にする（GitHub と同じ）。</td></tr>
+<tr><td><code>core.editor "code --wait"</code></td><td>Git が文章の入力を求めるとき、VS Code を開くようにする（初期設定のままだと、操作が難しい別のエディタが開く）。</td></tr>
+<tr><td><code>pull.rebase false</code></td><td><code>git pull</code> で取りこむ方法を「マージ」に決めておく（決めていないとエラーになる場面がある）。</td></tr>
+</table></div>
+<p>設定できたか確かめます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git config --global --list</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例（ほかの行が混ざっていても大丈夫）</div><pre>user.name=<i class=ph data-ph=user>ユーザー名</i>
+user.email=12345678+<i class=ph data-ph=user>ユーザー名</i>@users.noreply.github.com
+init.defaultbranch=main
+core.editor=code --wait
+pull.rebase=false</pre></div>
+<p>表示が長くて最後に <code>:</code> が出て止まったときは、<kbd>q</kbd> キーを押すと戻れます（この先も同じです）。</p>
+</section>
+
+<!-- 08 -->
+<section class="step" id="s08">
+<h2><span class="no">08</span>先生からの招待を受ける</h2>
+<p class="goal">練習用リポジトリ <code>que-dotcom/git-practice</code> に書きこめるようにする。</p>
+<p>手順 02 でユーザー名を先生に伝えると、先生があなたを招待します。招待が届いたら、次のどちらかで受け取ります。</p>
+<ul>
+  <li>GitHub に登録したメールに届く「<b>que-dotcom has invited you to collaborate…</b>」というメールの <span class="ui">View invitation</span> を押す。</li>
+  <li>ブラウザで <a href="https://github.com/que-dotcom/git-practice/invitations" target="_blank" rel="noopener">https://github.com/que-dotcom/git-practice/invitations</a> を開く。</li>
+</ul>
+<p>開いた画面で <span class="ui">Accept invitation</span>（招待を受ける）を押します。招待は7日で期限が切れるので、早めに受けましょう。</p>
+<p>受けられたかどうかは、コマンドでも確かめられます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh api repos/que-dotcom/git-practice --jq .permissions.push</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre><b>true</b>      ← 書きこめる（招待を受けた）
+false     ← まだ書きこめない（招待がまだ届いていない／まだ受けていない）</pre></div>
+<div class="box tip"><span class="t">招待がまだでも先に進めます</span><p>手順 09〜15 は招待がなくてもできます。招待が必要なのは手順 16 の push からです。</p></div>
+</section>
+
+<!-- 09 -->
+<section class="step" id="s09">
+<h2><span class="no">09</span>先生のリポジトリをクローンする</h2>
+<p class="goal">GitHub 上の練習用リポジトリを、記録ごと自分のパソコンにコピーし、VS Code で開く。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>mkdir $HOME\github
+cd $HOME\github
+gh repo clone que-dotcom/git-practice
+cd git-practice
+code .</code></pre></div>
+<div class="tbl"><table>
+<tr><th>コマンド</th><th>していること</th></tr>
+<tr><td><code>mkdir $HOME\github</code></td><td>自分のユーザーフォルダの中に、作業用の <code>github</code> フォルダを作る（もうあるときはエラーが出るが、気にしなくてよい）。</td></tr>
+<tr><td><code>cd $HOME\github</code></td><td>そのフォルダに移動する（<b>c</b>hange <b>d</b>irectory）。</td></tr>
+<tr><td><code>gh repo clone ...</code></td><td>リポジトリをクローンする。<code>git-practice</code> というフォルダができる。</td></tr>
+<tr><td><code>cd git-practice</code></td><td>できたフォルダに入る。</td></tr>
+<tr><td><code>code .</code></td><td>今いるフォルダ（<code>.</code>）を VS Code で開く。</td></tr>
+</table></div>
+<p>新しい VS Code のウィンドウが開きます。「このフォルダー内のファイルの作成者を信頼しますか?」と聞かれたら <span class="ui">はい、作成者を信頼します</span> を選びます。前のウィンドウは閉じてかまいません。</p>
+<p>新しいウィンドウでターミナルを開き直すと、最初から <code>git-practice</code> フォルダの中にいます。左側のエクスプローラーに <code>README.md</code>、<code>board.md</code>、<code>members</code> フォルダが見えれば成功です。</p>
+<div class="box tip"><span class="t">今どこにいる？</span><p>ターミナルの左に出ている <code>PS C:\Users\...\github\git-practice&gt;</code> が「今いるフォルダ」です。Git のコマンドは、そのリポジトリのフォルダの中で打たないと動きません。</p></div>
+</section>
+
+<!-- 10 -->
+<section class="step" id="s10">
+<h2><span class="no">10</span>リポジトリの今の様子を見る</h2>
+<p class="goal">Git の基本の確認コマンド <code>git status</code> と <code>git log</code> を知る。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean</pre></div>
+<p>Git の表示は英語ですが、言っていることはシンプルです。</p>
+<ul>
+  <li><code>On branch main</code>：今は <code>main</code> ブランチにいる。</li>
+  <li><code>up to date with 'origin/main'</code>：GitHub（<code>origin</code> と呼ぶ）の main と同じ状態。</li>
+  <li><code>nothing to commit, working tree clean</code>：変更したファイルはない。</li>
+</ul>
+<p>次に、これまでの記録（コミットの一覧）を見ます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git log --oneline</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>4e7a9c2 (HEAD -> main, origin/main, origin/HEAD) 練習用リポジトリを作成</pre></div>
+<p>左の英数字はコミットの番号（ハッシュ）、右がそのコミットの説明（コミットメッセージ）です。<code>HEAD</code> は「今あなたがいる場所」を指しています。</p>
+<div class="box tip"><span class="t"><code>git status</code> は何度打ってもよい</span><p>迷ったらまず <code>git status</code>。今いるブランチと、変更されたファイルが分かります。</p></div>
+</section>
+
+<!-- 11 -->
+<section class="step" id="s11">
+<h2><span class="no">11</span>自分のブランチを作って切り替える</h2>
+<p class="goal">main を直接さわらずに作業するため、自分用のブランチを作ってそこに移る。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 170" role="img" aria-label="main の流れから add-ユーザー名 のブランチが枝分かれする図">
+  <path class="ln" d="M40 120 H680"/>
+  <circle class="node" cx="90" cy="120" r="10"/><circle class="node" cx="210" cy="120" r="10"/><circle class="node" cx="330" cy="120" r="10"/>
+  <text x="40" y="155" class="mono">main</text>
+  <path class="ln-ac" d="M330 120 C360 120 380 52 430 52 H640"/>
+  <circle class="node-ac" cx="470" cy="52" r="10"/><circle class="node-ac" cx="590" cy="52" r="10"/>
+  <text x="420" y="28" class="mono ac b">add-<tspan class="ph-svg">ユーザー名</tspan></text>
+  <text x="300" y="155" class="small">ここから枝分かれ</text>
+  <text x="560" y="90" class="small">あなたのコミット</text>
+</svg>
+<figcaption>枝の上でいくらコミットしても、main は変わらない。完成したら main に取り込んでもらう（応用の章）。</figcaption>
+</figure>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch -c add-<i class=ph data-ph=user>ユーザー名</i></code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>Switched to a new branch 'add-<i class=ph data-ph=user>ユーザー名</i>'</pre></div>
+<p><code>git switch</code> は「ブランチを切り替える」、<code>-c</code> は「新しく作ってから（<b>c</b>reate）」という意味です。ブランチの一覧を見てみましょう。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git branch</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>* add-<i class=ph data-ph=user>ユーザー名</i>
+  main</pre></div>
+<p><code>*</code> がついているのが今いるブランチです。VS Code の<b>左下</b>にも、今のブランチ名が表示されています。</p>
+<div class="box tip"><span class="t">ブランチ名のつけ方</span>
+<ul>
+  <li>半角の英数字とハイフンを使い、スペースや日本語は使わない。</li>
+  <li>何をするブランチか分かる名前にする（例：<code>add-<i class=ph data-ph=user>ユーザー名</i></code>、<code>fix-typo</code>、<code>update-readme</code>）。</li>
+</ul></div>
+</section>
+
+<!-- 12 -->
+<section class="step" id="s12">
+<h2><span class="no">12</span>ファイルを作って編集する</h2>
+<p class="goal">自分の自己紹介ファイルを1つ作る。</p>
+<ol>
+  <li>VS Code の左のエクスプローラーで <code>members</code> フォルダを<b>右クリック</b> → <span class="ui">新しいファイル...</span> を選びます。</li>
+  <li>ファイル名に <code><i class=ph data-ph=user>ユーザー名</i>.md</code> と入れて <kbd>Enter</kbd>。（<code>.md</code> は Markdown という書き方のテキストファイルです。）</li>
+  <li>下の内容を書き、<code>：</code> のあとを自分のことに書きかえます。</li>
+  <li><kbd>Ctrl</kbd>+<kbd>S</kbd> で保存します。タブの名前の横の <b>●</b> が消えたら保存できています。</li>
+</ol>
+<div class="file"><div class="cmd-h">members/<i class=ph data-ph=user>ユーザー名</i>.md</div><pre># <i class=ph data-ph=user>ユーザー名</i>
+
+- 好きなもの：
+- この授業でやってみたいこと：</pre></div>
+<div class="box warn"><span class="t">ほかの人のファイルはさわらない</span><p>この手順では、自分のファイルを<b>新しく作るだけ</b>にします。人のファイルや <code>README.md</code> を書きかえると、次の章で思わぬ衝突が起きます。</p></div>
+</section>
+
+<!-- 13 -->
+<section class="step" id="s13">
+<h2><span class="no">13</span>差分を調べる（status・add・diff）</h2>
+<p class="goal">何を変えたかを Git で確かめ、コミットする変更を選ぶ。</p>
+<p>Git では、変更は次の順番に進みます。この「途中の置き場（ステージ）」があるのが Git の特徴です。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 200" role="img" aria-label="作業フォルダ、ステージ、ローカルの記録、GitHub の4つの場所と、add・commit・push、diff の範囲を示す図">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker>
+  <marker id="a3c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b7a84"/></marker></defs>
+  <rect class="boxs" x="10" y="40" width="150" height="62" rx="8"/><text x="85" y="68" text-anchor="middle" class="b">作業フォルダ</text><text x="85" y="88" text-anchor="middle" class="small">編集中のファイル</text>
+  <rect class="boxs" x="196" y="40" width="150" height="62" rx="8"/><text x="271" y="68" text-anchor="middle" class="b">ステージ</text><text x="271" y="88" text-anchor="middle" class="small">次のコミットに入れる物</text>
+  <rect class="boxs" x="382" y="40" width="150" height="62" rx="8"/><text x="457" y="68" text-anchor="middle" class="b">記録（コミット）</text><text x="457" y="88" text-anchor="middle" class="small">自分のPCの中</text>
+  <rect class="boxs-ac" x="568" y="40" width="142" height="62" rx="8"/><text x="639" y="68" text-anchor="middle" class="b">GitHub</text><text x="639" y="88" text-anchor="middle" class="small">みんなの置き場所</text>
+  <path class="ln" d="M160 71 H192" marker-end="url(#a3)"/><path class="ln" d="M346 71 H378" marker-end="url(#a3)"/><path class="ln-ac" d="M532 71 H564" marker-end="url(#a3c)"/>
+  <text x="176" y="28" text-anchor="middle" class="mono b">git add</text>
+  <text x="362" y="28" text-anchor="middle" class="mono b">git commit</text>
+  <text x="548" y="28" text-anchor="middle" class="mono b ac">git push</text>
+  <path class="ln-dim" d="M85 118 V132 H271 V118"/><text x="178" y="152" text-anchor="middle" class="mono">git diff</text><text x="178" y="172" text-anchor="middle" class="small">まだ add していない変更</text>
+  <path class="ln-dim" d="M271 126 V140 H457 V118"/><text x="380" y="166" text-anchor="middle" class="mono">git diff --staged</text><text x="380" y="186" text-anchor="middle" class="small">add 済みでコミット前の変更</text>
+</svg>
+<figcaption>編集 →（add）→ ステージ →（commit）→ 記録 →（push）→ GitHub。</figcaption>
+</figure>
+<h3>① 今の状態を見る</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>On branch add-<i class=ph data-ph=user>ユーザー名</i>
+<b>Untracked files:</b>
+  (use "git add &lt;file&gt;..." to include in what will be committed)
+        members/<i class=ph data-ph=user>ユーザー名</i>.md</pre></div>
+<p><code>Untracked files</code> は「Git がまだ見張っていない新しいファイル」という意味です。</p>
+<h3>② ステージに上げる（add）</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add members/<i class=ph data-ph=user>ユーザー名</i>.md
+git status</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>On branch add-<i class=ph data-ph=user>ユーザー名</i>
+<b>Changes to be committed:</b>
+  (use "git restore --staged &lt;file&gt;..." to unstage)
+        new file:   members/<i class=ph data-ph=user>ユーザー名</i>.md</pre></div>
+<p><code>Changes to be committed</code>（コミットされる予定の変更）に入りました。</p>
+<h3>③ ステージの中身を見る（diff --staged）</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git diff --staged</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>diff --git a/members/<i class=ph data-ph=user>ユーザー名</i>.md b/members/<i class=ph data-ph=user>ユーザー名</i>.md
+new file mode 100644
+index 0000000..3b18e51
+--- /dev/null
++++ b/members/<i class=ph data-ph=user>ユーザー名</i>.md
+@@ -0,0 +1,4 @@
+<span class="add">+# <i class=ph data-ph=user>ユーザー名</i></span>
+<span class="add">+</span>
+<span class="add">+- 好きなもの：ラーメン</span>
+<span class="add">+- この授業でやってみたいこと：ゲームを作る</span></pre></div>
+<p>先頭の <code>+</code> は「追加された行」、<code>-</code> は「消された行」です。</p>
+<h3>④ もう1か所変えて、diff で見る</h3>
+<p>ファイルの最後に1行足して保存します。</p>
+<div class="file"><div class="cmd-h">members/<i class=ph data-ph=user>ユーザー名</i>.md に足す行</div><pre>- ひとこと：よろしくお願いします</pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git diff</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>@@ -2,3 +2,4 @@
+
+ - 好きなもの：ラーメン
+ - この授業でやってみたいこと：ゲームを作る
+<span class="add">+- ひとこと：よろしくお願いします</span></pre></div>
+<p><code>git diff</code>（<code>--staged</code> なし）は「<b>まだ add していない変更</b>」だけを見せます。今足した1行だけが出ていますね。この変更もコミットに入れるので、もう一度 add します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add members/<i class=ph data-ph=user>ユーザー名</i>.md</code></pre></div>
+<div class="tbl"><table>
+<tr><th>コマンド</th><th>見えるもの</th></tr>
+<tr><td><code>git status</code></td><td>どのファイルが、どの段階にあるか（一覧）</td></tr>
+<tr><td><code>git diff</code></td><td>まだ add していない変更の中身</td></tr>
+<tr><td><code>git diff --staged</code></td><td>add 済みで、次にコミットされる変更の中身</td></tr>
+</table></div>
+<div class="box tip"><span class="t">画面で見たいときは</span><p>VS Code 左のバーの枝分かれのアイコン（ソース管理、<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd>）を開いてファイル名を押すと、変更前と変更後が左右に並んで表示されます。コマンドと同じ情報を、色つきで見られます。</p></div>
+</section>
+
+<!-- 14 -->
+<section class="step" id="s14">
+<h2><span class="no">14</span>コミットする</h2>
+<p class="goal">ステージの変更を、説明つきの記録として保存する。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git commit -m "members に自分のファイルを追加"</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>[add-<i class=ph data-ph=user>ユーザー名</i> 5d1e8b2] members に自分のファイルを追加
+ 1 file changed, 5 insertions(+)
+ create mode 100644 members/<i class=ph data-ph=user>ユーザー名</i>.md</pre></div>
+<p><code>-m "..."</code> の部分がコミットメッセージ（この記録の説明）です。記録を見てみます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git log --oneline</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>5d1e8b2 (HEAD -> add-<i class=ph data-ph=user>ユーザー名</i>) members に自分のファイルを追加
+4e7a9c2 (origin/main, origin/HEAD, main) 練習用リポジトリを作成</pre></div>
+<p>あなたのコミットが一番上に増えました。<code>main</code> は1つ前のコミットのままです。</p>
+<div class="box tip"><span class="t">よいコミットメッセージ</span><p>「何をしたか」を短く書きます。<code>修正</code> や <code>あああ</code> では、あとで見返したとき何の記録か分かりません。1つのコミットには1つの目的、が基本です。</p></div>
+</section>
+
+<!-- 15 -->
+<section class="step" id="s15">
+<h2><span class="no">15</span>ブランチを行き来してみる</h2>
+<p class="goal">ブランチを切り替えると、フォルダの中身がそのブランチの状態に変わることを体験する。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main</code></pre></div>
+<p>左のエクスプローラーの <code>members</code> フォルダを見てください。<b>あなたのファイルが消えています。</b>main ブランチにはまだあなたのファイルがないからです。消えたわけではないので安心してください。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch add-<i class=ph data-ph=user>ユーザー名</i></code></pre></div>
+<p>自分のブランチに戻ると、ファイルが戻ってきます。<b>ブランチは「同じフォルダの、別バージョン」</b>だと考えると分かりやすいです。</p>
+<div class="box warn"><span class="t">切り替える前にコミットしておく</span><p>コミットしていない変更があるまま切り替えると、変更が別のブランチについてきたり、「Your local changes ... would be overwritten」と言われて切り替えられなかったりします。切り替える前に <code>git status</code> で、変更が残っていないか確かめる習慣をつけましょう。</p></div>
+</section>
+
+<!-- 16 -->
+<section class="step" id="s16">
+<h2><span class="no">16</span>自分のブランチを GitHub に push する</h2>
+<p class="goal">自分のコミットを、GitHub 上の自分のブランチに送る。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git push -u origin add-<i class=ph data-ph=user>ユーザー名</i></code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>Enumerating objects: 6, done.
+...
+remote: Create a pull request for 'add-<i class=ph data-ph=user>ユーザー名</i>' on GitHub by visiting:
+remote:      https://github.com/que-dotcom/git-practice/pull/new/add-<i class=ph data-ph=user>ユーザー名</i>
+To https://github.com/que-dotcom/git-practice.git
+ <b>* [new branch]      add-<i class=ph data-ph=user>ユーザー名</i> -> add-<i class=ph data-ph=user>ユーザー名</i></b>
+branch 'add-<i class=ph data-ph=user>ユーザー名</i>' set up to track 'origin/add-<i class=ph data-ph=user>ユーザー名</i>'.</pre></div>
+<ul>
+  <li><code>origin</code>：クローン元の GitHub のリポジトリのこと。</li>
+  <li><code>-u</code>：「このブランチはいつも origin の同じ名前のブランチに送る」と覚えさせる。2回目からは <code>git push</code> だけで送れます。</li>
+</ul>
+<p>GitHub に届いたか、ブラウザで見てみましょう。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh browse --branch add-<i class=ph data-ph=user>ユーザー名</i></code></pre></div>
+<p>ブラウザで GitHub のページが開き、左上のブランチ名が <code>add-<i class=ph data-ph=user>ユーザー名</i></code> になっていて、<code>members</code> の中にあなたのファイルがあれば成功です。</p>
+<details class="trouble"><summary>「Permission denied」や「403」と出て push できない</summary><div>
+<p>まだ書きこむ権限がありません。手順 08 の招待を受けたか確かめてください（<code>gh api repos/que-dotcom/git-practice --jq .permissions.push</code> が <code>true</code> になるはず）。招待を受けたあとなら、もう一度同じ push を打てば送れます。</p></div></details>
+<div class="box ok"><span class="t">基礎のまとめ：毎回この順番</span>
+<div class="cmd"><div class="cmd-h">流れ</div><pre><code>git switch -c ブランチ名      <span class="c"># 1. 自分のブランチを作って移る</span>
+<span class="c">#    （ファイルを編集して保存）    2. 編集</span>
+git status                    <span class="c"># 3. 何が変わったか一覧で見る</span>
+git diff                      <span class="c"># 4. 変更の中身を見る</span>
+git add ファイル名            <span class="c"># 5. コミットする変更を選ぶ</span>
+git commit -m "説明"          <span class="c"># 6. 記録する</span>
+git push -u origin ブランチ名 <span class="c"># 7. GitHub に送る（2回目からは git push）</span></code></pre></div>
+</div>
+</section>
+
+<nav class="pager">
+  <a href="./"><small>← もどる</small>はじめに</a>
+  <a class="next" href="ouyou.html"><small>次の章 →</small>応用：プルリクエスト・コンフリクト・Pages</a>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

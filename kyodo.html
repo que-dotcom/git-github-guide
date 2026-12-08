@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共同開発：チームで作る｜はじめての Git と GitHub</title>
+<meta name="description" content="private リポジトリに仲間を招待する、要件定義、言語の決め方、モジュール化、AIエージェントとの連携、データベースとバックエンドの入り口。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html">基礎</a></li>
+    <li><a href="ouyou.html">応用</a></li>
+    <li><a href="hatten.html">発展</a></li>
+    <li><a href="kyodo.html" aria-current="page">共同開発</a></li>
+    <li><a href="komattara.html">困ったとき</a></li>
+  </ul>
+  <label class="who">あなたのGitHubユーザー名 <input id="gh-user" placeholder="例: hokkai-taro" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="この章の手順"><h2>共同開発の手順</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">STAGE 4 / 共同開発　手順 29〜36</p>
+  <h1>チームで1つのものを作る</h1>
+  <p class="lead">3〜5人のチームで、private リポジトリを使って1つのアプリを作る流れです。道具の使い方に加えて、「何を作るか決める」「どう分担するか決める」「AI に手伝ってもらう」「データをみんなで共有する」ための考え方を学びます。</p>
+</div>
+
+<div class="box tip"><span class="t">この章の例：部活の備品貸し出しアプリ</span><p>説明では「部活の備品をだれが借りているか記録するアプリ」を例にします。動く見本があります：<a href="examples/kashidashi/" target="_blank" rel="noopener">備品の貸し出し記録（見本）</a>。チームで別のテーマを選んでもかまいません。</p></div>
+
+<!-- 29 -->
+<section class="step" id="s29">
+<h2><span class="no">29</span>private リポジトリを作り、仲間をコラボレーターに登録する</h2>
+<p class="goal">チームのリーダーが非公開のリポジトリを作り、メンバーを招待する。</p>
+<h3>リーダーがすること</h3>
+<p>まず、メンバー全員のユーザー名を集めます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell（リーダー）</div><pre><code>cd $HOME\github
+gh repo create team-app --private --add-readme --clone
+cd team-app
+gh api -X PUT "repos/{owner}/{repo}/collaborators/<i class=ph>メンバーのユーザー名</i>"</code></pre></div>
+<ul>
+  <li><code>--private</code>：非公開のリポジトリにする。</li>
+  <li><code>gh api -X PUT ".../collaborators/名前"</code>：その人をコラボレーター（共同作業者）として招待する。メンバーの人数分、名前を変えてくり返します。</li>
+</ul>
+<p>招待中の人と、登録済みの人は次で確かめられます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell（リーダー）</div><pre><code>gh api "repos/{owner}/{repo}/invitations" --jq ".[].invitee.login"
+gh api "repos/{owner}/{repo}/collaborators" --jq ".[].login"</code></pre></div>
+<p>1行目は「まだ招待を受けていない人」、2行目は「すでに登録済みの人（自分を含む）」の一覧です。</p>
+<details class="trouble"><summary>ブラウザで招待したいとき</summary><div>
+<p>リポジトリの <span class="ui">Settings</span> → <span class="ui">Collaborators</span> → <span class="ui">Add people</span> で、ユーザー名を入れて招待します。</p></div></details>
+<h3>メンバーがすること</h3>
+<p>手順 08 と同じように、メールか <code>https://github.com/<i class=ph>リーダーのユーザー名</i>/team-app/invitations</code> から招待を受けてから、クローンします。</p>
+<div class="cmd"><div class="cmd-h">PowerShell（メンバー）</div><pre><code>cd $HOME\github
+gh repo clone <i class=ph>リーダーのユーザー名</i>/team-app
+cd team-app
+code .</code></pre></div>
+<div class="box tip"><span class="t">private のときの見え方</span><p>招待を受ける前は、メンバーにもリポジトリが「存在しない」ように見えます（クローンすると「Could not resolve to a Repository」と出ます）。招待を受けると見られるようになります。</p></div>
+<div class="tbl"><table>
+<tr><th>できること</th><th>持ち主（リーダー）</th><th>コラボレーター（メンバー）</th></tr>
+<tr><td>見る・クローン・push・PR・マージ</td><td>できる</td><td>できる</td></tr>
+<tr><td>Issue を作る・閉じる</td><td>できる</td><td>できる</td></tr>
+<tr><td>人を招待する・設定を変える・公開範囲を変える・削除する</td><td>できる</td><td>できない</td></tr>
+</table></div>
+</section>
+
+<!-- 30 -->
+<section class="step" id="s30">
+<h2><span class="no">30</span>チームの約束を決めて、README に書く</h2>
+<p class="goal">だれがやっても同じやり方になるよう、作業の決まりを文章にしておく。</p>
+<p>無料プランの private リポジトリでは「main に直接 push できないようにする」設定（ブランチ保護）が使えません。だからこそ、<b>約束を決めて全員で守る</b>ことが大切です。リーダーが <code>README.md</code> に次のような約束を書き、ブランチを作って PR で入れます（最初の練習になります）。</p>
+<div class="file"><div class="cmd-h">README.md に足す例</div><pre>## 作業の約束
+
+1. やることは必ず Issue にする（1つの Issue = 1つのブランチ = 1つの PR）
+2. main に直接 push しない。作業を始める前に main を pull して最新にする
+3. ブランチ名は「Issue番号-内容」（例：12-add-return-button）
+4. PR の説明に「Closes #番号」を書く
+5. 自分以外の1人が確認（approve）してからマージする
+6. 自動チェック（Actions）が ✗ の PR はマージしない
+7. パスワードや APIキーはリポジトリに入れない</pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell（リーダー）</div><pre><code>git switch -c add-team-rules
+<span class="c"># README.md を編集して保存してから ↓</span>
+git add README.md
+git commit -m "作業の約束を追加"
+git push -u origin HEAD
+gh pr create --base main --title "作業の約束を追加" --body "チームの作業の約束を README に書きました。"</code></pre></div>
+<p>メンバーの1人がレビューしてマージします（手順 18 と同じ）。チーム全員が約束を読んだ、という確認にもなります。</p>
+</section>
+
+<!-- 31 -->
+<section class="step" id="s31">
+<h2><span class="no">31</span>要件定義をする（何を作るかを決める）</h2>
+<p class="goal">作り始める前に「だれの、何の困りごとを、どうなれば解決とするか」をチームで決めて、文章にする。</p>
+<p><b>要件定義</b>とは、作るものの「中身の約束」を決めることです。これを飛ばして作り始めると、途中で「そんなつもりじゃなかった」が起きます。次の順番で決めます。</p>
+<ol>
+  <li><b>目的</b>：だれの、どんな困りごとを解決するか（1〜2文）。</li>
+  <li><b>使う人</b>：だれが、どんな場面で使うか。</li>
+  <li><b>機能要件</b>：アプリが「できること」。優先順位をつける（下の表）。</li>
+  <li><b>非機能要件</b>：できることの「質」。速さ、使える端末、安全、費用など。</li>
+  <li><b>完了条件（受け入れ基準）</b>：各機能が「できた」と言える、だれが見ても判断できる条件。</li>
+  <li><b>今回やらないこと</b>：決めておかないと、どんどんふくらむ。</li>
+</ol>
+<div class="tbl"><table>
+<tr><th>優先度</th><th>意味</th></tr>
+<tr><td>Must（必須）</td><td>これがないと使い物にならない。最初に作る。</td></tr>
+<tr><td>Should（できれば）</td><td>あるとうれしい。Must が終わったら作る。</td></tr>
+<tr><td>Could（余裕があれば）</td><td>なくても困らない。時間が余ったら。</td></tr>
+<tr><td>Won't（今回はやらない）</td><td>はっきり「やらない」と決めたもの。</td></tr>
+</table></div>
+<p>決めたことは <code>docs/requirements.md</code> というファイルに書いて、リポジトリで管理します。こうすると、要件の変更も PR で話し合えます。</p>
+<div class="file"><div class="cmd-h">docs/requirements.md（例）</div><pre># 要件定義：備品の貸し出し記録
+
+## 目的
+部活の備品が「今だれが持っているか分からない」状態をなくす。
+
+## 使う人
+- 部員：備品を借りるとき・返すときに記録する（スマホで）
+- 部長：貸し出し中の一覧を確認する
+
+## 機能要件
+| 優先度 | 機能 | 完了条件 |
+|---|---|---|
+| Must | 貸し出しを記録する | 備品名と名前を入れて記録すると、一覧の一番上に「ボール（山田）」のように出る |
+| Must | 貸し出し中の一覧を見る | ページを開くと、返却されていない記録が新しい順に並ぶ |
+| Must | 返却を記録する | 一覧の「返却」ボタンを押すと、その記録が一覧から消える |
+| Should | 長く借りている物を目立たせる | 7日以上たった記録が赤く表示される |
+| Could | 過去の記録を探す | 名前で検索すると、その人の記録が出る |
+| Won't | ログイン機能 | 今回は作らない |
+
+## 非機能要件
+- スマホのブラウザで、拡大しなくても操作できる
+- ページを開いてから3秒以内に一覧が出る
+- 記録するのは備品名・名前・日付だけ（それ以外の個人情報は持たない）
+- 費用は無料の範囲で運用する
+
+## 今回やらないこと
+- ログイン、備品の写真、通知</pre></div>
+<p>要件が決まったら、<b>Must の機能を1つずつ Issue にします</b>（手順 28 のやり方）。完了条件は Issue の本文にそのまま写します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh issue create --title "返却を記録する" --body "完了条件：一覧の「返却」ボタンを押すと、その記録が一覧から消える。要件：docs/requirements.md" --label enhancement</code></pre></div>
+</section>
+
+<!-- 32 -->
+<section class="step" id="s32">
+<h2><span class="no">32</span>使うプログラム言語と道具を決める</h2>
+<p class="goal">「何で作るか」を理由つきで決め、記録に残す。</p>
+<p>言語は「好き」だけでなく、次の順番で考えると決めやすくなります。</p>
+<div class="tbl"><table>
+<tr><th>考えること</th><th>例</th></tr>
+<tr><td>① どこで動かすか</td><td>ブラウザの画面なら HTML・CSS・JavaScript が基本（ほかの選択肢はほぼない）。サーバー側なら JavaScript（Node.js）、Python、Go など選べる。</td></tr>
+<tr><td>② どこに公開するか</td><td>GitHub Pages は HTML・CSS・JavaScript などの静的ファイルだけ。サーバーのプログラムを動かすなら、それができる別のサービスが必要。</td></tr>
+<tr><td>③ チームの経験</td><td>全員が少しでも読める言語のほうが、レビューし合える。</td></tr>
+<tr><td>④ 情報の多さ</td><td>使う人が多い言語・道具ほど、調べたときに答えが見つかりやすい。AI も正確に手伝いやすい。</td></tr>
+<tr><td>⑤ 続けやすさ</td><td>無料で使えるか、インストールが楽か。</td></tr>
+</table></div>
+<p>例のアプリなら「スマホのブラウザで使う」「まずは Pages で無料公開」なので、<b>HTML・CSS・JavaScript</b> に決まります。最初はフレームワーク（React など）を使わず、素の JavaScript で始めるとチーム全員が読めます。</p>
+<p>決めたことは、理由と一緒に README に書いておきます。あとから入った人や AI が、なぜそうなっているかを理解できます。</p>
+<div class="file"><div class="cmd-h">README.md に足す例</div><pre>## 技術の決定
+- 画面：HTML / CSS / JavaScript（フレームワークなし）
+  - 理由：スマホのブラウザで動けばよく、全員が読めるため
+- 公開：GitHub Pages
+  - 理由：無料で、push するだけで更新されるため
+- 自動チェック：GitHub Actions で node --test
+- 書き方の決まり：字下げはスペース2つ、関数名は英語の動詞から（loadLoans など）</pre></div>
+<div class="box warn"><span class="t">private のままでは Pages で公開できない</span><p>無料プランでは、private リポジトリから Pages は使えません。公開したくなったら「リポジトリを public にする」「公開用の public リポジトリを別に作る」「有料プランにする」のどれかを選びます。public にする前に、秘密の情報が入っていないか必ず確かめます（手順 24）。</p></div>
+</section>
+
+<!-- 33 -->
+<section class="step" id="s33">
+<h2><span class="no">33</span>プログラムを役割ごとのファイルに分ける（モジュール化）</h2>
+<p class="goal">1つの大きなファイルではなく、役割ごとの小さなファイルに分けて、分担しやすく・こわれにくくする。</p>
+<p>全部を1つの <code>script.js</code> に書くと、全員が同じファイルを編集することになり、コンフリクトが起きやすくなります。どこを直せば何が変わるかも分かりにくくなります。そこで<b>役割（係）ごとにファイルを分けます</b>。これを<b>モジュール化</b>と言います。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 220" role="img" aria-label="main.js が storage.js と render.js を import して使う構成図">
+  <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker></defs>
+  <rect class="boxs" x="20" y="80" width="150" height="60" rx="8"/><text x="95" y="106" text-anchor="middle" class="mono b">index.html</text><text x="95" y="126" text-anchor="middle" class="small">画面の部品</text>
+  <rect class="boxs-ac" x="250" y="80" width="170" height="60" rx="8"/><text x="335" y="106" text-anchor="middle" class="mono b">js/main.js</text><text x="335" y="126" text-anchor="middle" class="small">起動・つなぎ役</text>
+  <rect class="boxs" x="510" y="20" width="190" height="60" rx="8"/><text x="605" y="46" text-anchor="middle" class="mono b">js/storage.js</text><text x="605" y="66" text-anchor="middle" class="small">保存・読み出しの係</text>
+  <rect class="boxs" x="510" y="140" width="190" height="60" rx="8"/><text x="605" y="166" text-anchor="middle" class="mono b">js/render.js</text><text x="605" y="186" text-anchor="middle" class="small">画面に表示する係</text>
+  <path class="ln" d="M170 110 H246" marker-end="url(#m1)"/><text x="208" y="100" text-anchor="middle" class="small">読みこむ</text>
+  <path class="ln" d="M420 100 L506 56" marker-end="url(#m1)"/><path class="ln" d="M420 120 L506 164" marker-end="url(#m1)"/>
+  <text x="440" y="66" class="small mono">import</text><text x="440" y="164" class="small mono">import</text>
+</svg>
+<figcaption>main.js は係を呼ぶだけ。保存のしかたを変えたいときは storage.js だけを直せばよい。</figcaption>
+</figure>
+<p>見本アプリは実際にこう分かれています。<code>export</code> をつけた関数は、ほかのファイルから <code>import</code> で使えます。</p>
+<div class="file"><div class="cmd-h">js/storage.js（保存・読み出しの係）</div><pre>const KEY = 'kashidashi-loans';
+
+export function loadLoans() {
+  return JSON.parse(localStorage.getItem(KEY) ?? '[]');
+}
+
+export function saveLoans(loans) {
+  localStorage.setItem(KEY, JSON.stringify(loans));
+}</pre></div>
+<div class="file"><div class="cmd-h">js/render.js（画面に表示する係）</div><pre>export function renderLoans(listEl, loans) {
+  listEl.innerHTML = '';
+  for (const loan of loans) {
+    const li = document.createElement('li');
+    li.textContent = `${loan.item}（${loan.person}）`;
+    listEl.append(li);
+  }
+}</pre></div>
+<div class="file"><div class="cmd-h">js/main.js（起動・つなぎ役）</div><pre>import { loadLoans, saveLoans } from './storage.js';
+import { renderLoans } from './render.js';
+
+const form = document.querySelector('#loan-form');
+const list = document.querySelector('#loan-list');
+
+let loans = loadLoans();
+renderLoans(list, loans);
+
+form.addEventListener('submit', (event) =&gt; {
+  event.preventDefault();
+  const data = new FormData(form);
+  const loan = {
+    item: data.get('item').trim(),
+    person: data.get('person').trim(),
+    borrowedAt: new Date().toISOString().slice(0, 10),
+  };
+  loans = [loan, ...loans];
+  saveLoans(loans);
+  renderLoans(list, loans);
+  form.reset();
+});</pre></div>
+<p>HTML からは、つなぎ役の <code>main.js</code> だけを <code>type="module"</code> つきで読みこみます。</p>
+<div class="file"><div class="cmd-h">index.html の最後の方</div><pre>&lt;script type="module" src="js/main.js"&gt;&lt;/script&gt;</pre></div>
+<div class="box warn"><span class="t">モジュールはファイルをダブルクリックでは動かない</span><p><code>type="module"</code> の JavaScript は、HTML ファイルをダブルクリックして開く（アドレスが <code>file:///</code> で始まる）と、安全のための制限で動きません。VS Code で <code>index.html</code> を開き、右上の <span class="ui">プレビューの表示</span>（Live Preview、手順 04 で入れたもの）を押すか、Pages に公開して確認します。</p></div>
+<h3>分け方のコツ</h3>
+<ul>
+  <li><b>1つのファイルに1つの役目</b>。「このファイルは何の係？」に1文で答えられるように。</li>
+  <li><b>係どうしは、決めた関数（export）だけでやりとりする</b>。ほかの係の中身を直接さわらない。</li>
+  <li><b>担当を決める</b>。「storage.js は Aさん、render.js は Bさん」と分ければ、同じ場所を同時に編集しにくくなり、コンフリクトが減ります。</li>
+  <li><b>テストしやすい</b>。発展の章の <code>price.js</code> のように、計算だけの係はテストを書きやすい。</li>
+</ul>
+<div class="box tip"><span class="t">練習</span><p>見本アプリには、要件の Must にある「返却を記録する」がまだありません。手順 31 で作った Issue を使って、ブランチ → 実装 → PR → レビュー → マージの1周をチームで回してみましょう。返却ボタンの表示は <code>render.js</code>、記録の削除は <code>main.js</code> と <code>storage.js</code>、と係ごとに分担できます。</p></div>
+</section>
+
+<!-- 34 -->
+<section class="step" id="s34">
+<h2><span class="no">34</span>AI エージェントと一緒に開発する</h2>
+<p class="goal">AI にプログラムを書いてもらうとき、チームの流れをこわさずに、安全に使う。</p>
+<p><b>AI エージェント</b>は、指示を受けてファイルを読み書きし、コマンドも実行できる AI です（例：Claude Code、GitHub Copilot など）。とても速く書いてくれますが、まちがえることもあります。<b>AI が書いたコードも、責任を持つのは人間</b>です。</p>
+<h3>① AI 用の説明書をリポジトリに置く</h3>
+<p>AI は毎回、プロジェクトのことを何も知らない状態から始まります。そこで、ルートに説明書を置いておきます。多くの道具が <code>AGENTS.md</code> を読みます（Claude Code は <code>CLAUDE.md</code> を読むので、<code>CLAUDE.md</code> に <code>@AGENTS.md</code> と1行書いておくと同じ内容を読ませられます）。</p>
+<div class="file"><div class="cmd-h">AGENTS.md（例）</div><pre># このリポジトリについて（AI エージェント向け）
+
+## 何を作っているか
+部活の備品の貸し出しを記録する Web アプリ。要件は docs/requirements.md。
+
+## 構成
+- index.html：画面
+- js/main.js：起動と、各係のつなぎ
+- js/storage.js：記録の保存と読み出し
+- js/render.js：画面への表示
+- test/：テスト（node --test で実行）
+
+## 守ること
+- main に直接コミット・push しない。Issue ごとにブランチを作る
+- 変更は頼まれた Issue の範囲だけにする
+- 変更したら node --test を実行して、全部通ることを確かめる
+- パスワードや APIキーをファイルに書かない
+- 終わったら、何をどう変えたかを短くまとめて報告する</pre></div>
+<h3>② 頼むときは Issue 単位で</h3>
+<p>Issue の番号と完了条件をそのまま渡すのが、いちばん伝わります。AI エージェントは <code>gh</code> コマンドで Issue を読むこともできます。</p>
+<div class="file"><div class="cmd-h">頼み方の例</div><pre>Issue #12 を読んで、ブランチ 12-add-return-button を作って実装してください。
+完了条件は Issue に書いてあります。AGENTS.md の約束を守ってください。
+終わったら、変更したファイルと内容の要約を見せてください。
+push と PR は、私が差分を確認してから行います。</pre></div>
+<h3>③ 必ず差分を見てから送る</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status
+git diff</code></pre></div>
+<ul>
+  <li>頼んでいないファイルが変わっていないか。</li>
+  <li>説明を聞いて、自分でも中身を説明できるか（できないものはマージしない）。</li>
+  <li>テストが通るか、Actions が ✓ か。</li>
+  <li>レビューは、AI に頼んだ人<b>以外</b>のメンバーがする。</li>
+</ul>
+<div class="box warn"><span class="t">AI に渡してはいけないもの</span><p>パスワード、APIキー、個人情報、ほかの人の非公開の情報。AI との会話の内容は、サービスによっては外部に送られます。学校やチームの決まりがあれば、それに従ってください。</p></div>
+</section>
+
+<!-- 35 -->
+<section class="step" id="s35">
+<h2><span class="no">35</span>データベースとバックエンドにさわる</h2>
+<p class="goal">「みんなでデータを共有する」には何が必要か、全体の形を知る。</p>
+<p>見本アプリの記録は、<b>そのブラウザの中（localStorage）だけ</b>に保存されています。Aさんのスマホで記録しても、部長のスマホには出ません。部員みんなで同じ記録を見るには、記録を<b>インターネット上の1か所</b>に置く必要があります。そこで登場するのが<b>バックエンド</b>と<b>データベース</b>です。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 210" role="img" aria-label="スマホのブラウザ（フロントエンド）がバックエンドの API を呼び、バックエンドがデータベースに読み書きする図">
+  <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker></defs>
+  <rect class="boxs" x="10" y="30" width="190" height="66" rx="8"/><text x="105" y="58" text-anchor="middle" class="b">Aさんのスマホ</text><text x="105" y="80" text-anchor="middle" class="small">フロントエンド（画面）</text>
+  <rect class="boxs" x="10" y="122" width="190" height="66" rx="8"/><text x="105" y="150" text-anchor="middle" class="b">部長のスマホ</text><text x="105" y="172" text-anchor="middle" class="small">フロントエンド（画面）</text>
+  <rect class="boxs-ac" x="280" y="66" width="190" height="80" rx="8"/><text x="375" y="96" text-anchor="middle" class="b">バックエンド</text><text x="375" y="118" text-anchor="middle" class="small">サーバーで動くプログラム</text><text x="375" y="136" text-anchor="middle" class="small mono">/api/loans</text>
+  <rect class="boxs" x="550" y="66" width="160" height="80" rx="8"/><text x="630" y="96" text-anchor="middle" class="b">データベース</text><text x="630" y="118" text-anchor="middle" class="small">記録を1か所に保存</text>
+  <path class="ln" d="M200 63 L276 96" marker-end="url(#d1)" marker-start="url(#d1)"/>
+  <path class="ln" d="M200 155 L276 120" marker-end="url(#d1)" marker-start="url(#d1)"/>
+  <path class="ln" d="M470 106 H546" marker-end="url(#d1)" marker-start="url(#d1)"/>
+  <text x="238" y="22" text-anchor="middle" class="small">JSON でやりとり</text>
+  <text x="508" y="96" text-anchor="middle" class="small mono">SQL</text>
+</svg>
+<figcaption>画面（フロントエンド）は Pages に置ける。バックエンドとデータベースは、それを動かせる別の場所が必要。</figcaption>
+</figure>
+<div class="tbl"><table>
+<tr><th>部分</th><th>役目</th><th>例のアプリでは</th></tr>
+<tr><td>フロントエンド</td><td>人が見て操作する画面。ブラウザで動く。</td><td>index.html と js/ のファイル</td></tr>
+<tr><td>バックエンド</td><td>サーバーで動くプログラム。だれが何をしてよいかを判断し、データベースとやりとりする。</td><td>「記録を保存して」「一覧をちょうだい」を受け付ける窓口（API）</td></tr>
+<tr><td>データベース</td><td>データを表の形で整理して保存し、探しやすくする。</td><td>貸し出しの記録の表</td></tr>
+</table></div>
+<h3>データベースは「表」</h3>
+<p>多くのデータベースは、Excel のような表（テーブル）でデータを持ちます。1行が1件の記録、1列が1つの項目です。</p>
+<div class="tbl"><table>
+<tr><th colspan="5">テーブル：loans（貸し出し）</th></tr>
+<tr><th>id</th><th>item（備品）</th><th>person（名前）</th><th>borrowed_at（借りた日）</th><th>returned_at（返した日）</th></tr>
+<tr><td>1</td><td>ボール</td><td>山田</td><td>2026-12-08</td><td>（空）</td></tr>
+<tr><td>2</td><td>ビブス</td><td>佐藤</td><td>2026-12-07</td><td>2026-12-08</td></tr>
+</table></div>
+<p>この表に命令するための言葉が <b>SQL</b> です。基本は4つだけです。</p>
+<div class="file"><div class="cmd-h">SQL の基本（読むだけでOK）</div><pre>-- 追加する（Create）
+INSERT INTO loans (item, person, borrowed_at) VALUES ('ボール', '山田', '2026-12-08');
+
+-- 探す（Read）：まだ返していない記録を、新しい順に
+SELECT item, person FROM loans WHERE returned_at IS NULL ORDER BY borrowed_at DESC;
+
+-- 書きかえる（Update）：id が 1 の記録を返却済みにする
+UPDATE loans SET returned_at = '2026-12-09' WHERE id = 1;
+
+-- 消す（Delete）
+DELETE FROM loans WHERE id = 2;</pre></div>
+<p>この4つ（Create・Read・Update・Delete）をまとめて <b>CRUD（クラッド）</b>と呼びます。ほとんどのアプリは、この組み合わせでできています。</p>
+<h3>画面とバックエンドは「API」でつながる</h3>
+<p>画面の JavaScript は、バックエンドの決まった URL（API）にお願いを送り、JSON という形式で答えを受け取ります。たとえば一覧を取ってくるなら、こう書きます。</p>
+<div class="file"><div class="cmd-h">storage.js をバックエンドにつなぐと（考え方の例）</div><pre>export async function loadLoans() {
+  const res = await fetch('https://（バックエンドのURL）/api/loans');
+  return res.json();   // 例：[{ "item": "ボール", "person": "山田" }, ...]
+}</pre></div>
+<p>モジュール化しておいたおかげで、<b>変えるのは storage.js だけ</b>ですみます（ただし、ネットワークの通信は時間がかかるので <code>async</code>・<code>await</code> を使う形になり、呼び出す main.js も少し直します）。手順 33 で係を分けた意味が、ここで分かります。</p>
+<h3>どうやって用意する？</h3>
+<div class="tbl"><table>
+<tr><th>方法</th><th>どんなもの</th><th>向いている人</th></tr>
+<tr><td>BaaS を使う</td><td>データベースとログインなどを、まとめて用意してくれるサービス（例：Supabase、Firebase）。自分でサーバーを作らなくてよい。</td><td>まず動くものを作りたい。はじめての人。</td></tr>
+<tr><td>自分でバックエンドを作る</td><td>Node.js や Python でサーバーのプログラムを書き、データベース（SQLite、PostgreSQL など）とつなぎ、サーバーを動かせるサービスに置く。</td><td>仕組みを深く学びたい。自由に作りたい。</td></tr>
+</table></div>
+<div class="box warn"><span class="t">秘密の鍵の扱い（いちばん大事）</span>
+<ul>
+  <li>データベースにつなぐためのパスワードや APIキーは、<b>リポジトリに入れません</b>。<code>.env</code> のような別ファイルに書き、そのファイル名を <code>.gitignore</code> に書いて Git の記録から外します。</li>
+  <li>ブラウザで動く JavaScript に書いたものは、<b>だれでも読めます</b>。サービスが「公開してよい」としている鍵以外は、画面側に書いてはいけません。</li>
+  <li>もし秘密の鍵を push してしまったら、ファイルを消すだけでは足りません（履歴に残る）。<b>すぐにその鍵を無効にして、新しい鍵を作り直します</b>。</li>
+</ul></div>
+<div class="file"><div class="cmd-h">.gitignore（例）</div><pre># 秘密の設定ファイルは Git で記録しない
+.env
+# パソコンが自動で作るファイル
+node_modules/
+.DS_Store</pre></div>
+</section>
+
+<!-- 36 -->
+<section class="step" id="s36">
+<h2><span class="no">36</span>チーム開発の1周を回す</h2>
+<p class="goal">ここまでの全部をつなげて、チームで同じ流れを何度も回せるようにする。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 300" role="img" aria-label="要件定義から Issue、ブランチ、コミット、PR、自動チェック、レビュー、マージ、公開、そして次の Issue へと回る輪">
+  <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b7a84"/></marker></defs>
+  <ellipse cx="360" cy="150" rx="250" ry="105" class="ln-ac"/>
+  <g>
+    <rect class="boxs" x="300" y="22" width="120" height="40" rx="20"/><text x="360" y="48" text-anchor="middle" class="b">① Issue</text>
+    <rect class="boxs" x="520" y="60" width="150" height="40" rx="20"/><text x="595" y="86" text-anchor="middle" class="b">② ブランチ</text>
+    <rect class="boxs" x="545" y="130" width="160" height="40" rx="20"/><text x="625" y="156" text-anchor="middle" class="b">③ コミット・push</text>
+    <rect class="boxs" x="520" y="200" width="150" height="40" rx="20"/><text x="595" y="226" text-anchor="middle" class="b">④ PR</text>
+    <rect class="boxs-ac" x="290" y="238" width="140" height="40" rx="20"/><text x="360" y="264" text-anchor="middle" class="b">⑤ Actions ✓</text>
+    <rect class="boxs" x="50" y="200" width="150" height="40" rx="20"/><text x="125" y="226" text-anchor="middle" class="b">⑥ レビュー</text>
+    <rect class="boxs" x="15" y="130" width="160" height="40" rx="20"/><text x="95" y="156" text-anchor="middle" class="b">⑦ マージ</text>
+    <rect class="boxs" x="50" y="60" width="150" height="40" rx="20"/><text x="125" y="86" text-anchor="middle" class="b">⑧ 公開・確認</text>
+  </g>
+  <text x="360" y="146" text-anchor="middle" class="b">要件定義</text>
+  <text x="360" y="168" text-anchor="middle" class="small">docs/requirements.md と README の約束</text>
+</svg>
+<figcaption>真ん中の要件と約束を見ながら、Issue 1件ごとに輪を1周する。</figcaption>
+</figure>
+<div class="tbl"><table>
+<tr><th>段階</th><th>すること</th><th>おもなコマンド</th></tr>
+<tr><td>① Issue</td><td>要件の1機能を1件にする。担当を決める。</td><td><code>gh issue create</code>、<code>gh issue edit 番号 --add-assignee "@me"</code></td></tr>
+<tr><td>② ブランチ</td><td>main を最新にしてからブランチを作る。</td><td><code>git switch main</code>、<code>git pull</code>、<code>git switch -c 番号-内容</code></td></tr>
+<tr><td>③ コミット・push</td><td>小さく区切ってコミット。差分を見てから。</td><td><code>git diff</code>、<code>git add</code>、<code>git commit -m</code>、<code>git push -u origin HEAD</code></td></tr>
+<tr><td>④ PR</td><td>説明に <code>Closes #番号</code>。</td><td><code>gh pr create</code></td></tr>
+<tr><td>⑤ Actions</td><td>✗ なら直してから。</td><td><code>gh pr checks --watch</code></td></tr>
+<tr><td>⑥ レビュー</td><td>自分以外の1人が確認する。</td><td><code>gh pr diff 番号</code>、<code>gh pr review 番号 --approve</code></td></tr>
+<tr><td>⑦ マージ</td><td>コンフリクトがあれば、出した人が解消する。</td><td><code>gh pr merge 番号 --merge --delete-branch</code></td></tr>
+<tr><td>⑧ 公開・確認</td><td>みんな main を pull。公開しているなら動作を確認。</td><td><code>git switch main</code>、<code>git pull</code></td></tr>
+</table></div>
+<div class="box ok"><span class="t">おつかれさまでした</span><p>ここまでできれば、Git と GitHub を使ったチーム開発の基本はひととおり身についています。あとは、この輪を何度も回して慣れていくことです。迷ったら <a href="komattara.html">困ったとき</a> のページを見てください。</p></div>
+</section>
+
+<nav class="pager">
+  <a href="hatten.html"><small>← 前の章</small>発展：private・Actions・Issue</a>
+  <a class="next" href="komattara.html"><small>まとめ →</small>困ったとき・コマンド早見表</a>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>応用：プルリクエスト・コンフリクト・Pages｜はじめての Git と GitHub</title>
+<meta name="description" content="プルリクエストを出してマージする、コンフリクトを解消する、GitHub Pages で静的サイトを公開する。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html">基礎</a></li>
+    <li><a href="ouyou.html" aria-current="page">応用</a></li>
+    <li><a href="hatten.html">発展</a></li>
+    <li><a href="kyodo.html">共同開発</a></li>
+    <li><a href="komattara.html">困ったとき</a></li>
+  </ul>
+  <label class="who">あなたのGitHubユーザー名 <input id="gh-user" placeholder="例: hokkai-taro" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="この章の手順"><h2>応用の手順</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">STAGE 2 / 応用　手順 17〜23</p>
+  <h1>プルリクエスト、コンフリクト、そして公開</h1>
+  <p class="lead">基礎で push した自分のブランチを、プルリクエストで main に取り込んでもらいます。わざと衝突（コンフリクト）を起こして直し、最後に自分のサイトをインターネットに公開します。</p>
+</div>
+
+<div class="box tip"><span class="t">この章はペアで進めます</span><p>となりの人とペアになってください。おたがいのプルリクエストを確認して、マージし合います。ペアがいないときは先生にマージをお願いします。</p></div>
+
+<!-- 17 -->
+<section class="step" id="s17">
+<h2><span class="no">17</span>プルリクエストを出す</h2>
+<p class="goal">「自分のブランチの変更を main に取り込んでください」というお願い（プルリクエスト、略して PR）を出す。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 170" role="img" aria-label="自分のブランチが プルリクエストを通って main に合流する図">
+  <path class="ln" d="M40 120 H680"/>
+  <circle class="node" cx="90" cy="120" r="10"/><circle class="node" cx="210" cy="120" r="10"/>
+  <path class="ln-ac" d="M210 120 C240 120 260 52 300 52 H470 C520 52 540 120 570 120"/>
+  <circle class="node-ac" cx="330" cy="52" r="10"/><circle class="node-ac" cx="440" cy="52" r="10"/>
+  <circle cx="570" cy="120" r="12" class="node" style="stroke-width:3"/>
+  <text x="40" y="155" class="mono">main</text>
+  <text x="290" y="28" class="mono ac b">add-ユーザー名</text>
+  <text x="488" y="50" class="small">プルリクエスト</text>
+  <text x="540" y="155" class="small">マージ（合流）</text>
+</svg>
+<figcaption>枝で作った変更を、確認してもらってから本流に合流させる。</figcaption>
+</figure>
+<p>基礎の章の続きで、<code>git-practice</code> フォルダの VS Code で作業します。今いるブランチが <code>add-<i class=ph data-ph=user>ユーザー名</i></code> か、まず確かめます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>cd $HOME\github\git-practice
+git switch add-<i class=ph data-ph=user>ユーザー名</i>
+gh pr create --base main --title "members に <i class=ph data-ph=user>ユーザー名</i> を追加" --body "自己紹介のファイルを追加しました。"</code></pre></div>
+<div class="tbl"><table>
+<tr><th>部分</th><th>意味</th></tr>
+<tr><td><code>--base main</code></td><td>どのブランチに取り込んでほしいか（取り込み先）。</td></tr>
+<tr><td><code>--title</code></td><td>PR の題名。何をしたか一目で分かるように。</td></tr>
+<tr><td><code>--body</code></td><td>PR の説明。何を・なぜ変えたか、見てほしいところを書く。</td></tr>
+</table></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>Creating pull request for add-<i class=ph data-ph=user>ユーザー名</i> into main in que-dotcom/git-practice
+
+<b>https://github.com/que-dotcom/git-practice/pull/3</b></pre></div>
+<p>最後の数字（この例では <code>3</code>）が <b>PR の番号</b>です。ペアの人に番号を伝えましょう。ブラウザで PR のページを見るには、次を打ちます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr view --web</code></pre></div>
+<p>PR のページには <span class="ui">Conversation</span>（会話）、<span class="ui">Commits</span>（コミット）、<span class="ui">Files changed</span>（変更されたファイル）のタブがあります。<span class="ui">Files changed</span> で、基礎の章で <code>git diff</code> で見たのと同じ差分が見られます。</p>
+<details class="trouble"><summary>「must first push the current branch to a remote」などと聞かれた</summary><div>
+<p>まだ push していないブランチで PR を作ろうとしています。<code>git push -u origin add-<i class=ph data-ph=user>ユーザー名</i></code> をしてからやり直してください。</p></div></details>
+</section>
+
+<!-- 18 -->
+<section class="step" id="s18">
+<h2><span class="no">18</span>ペアの PR を確認して、マージする</h2>
+<p class="goal">レビュー（変更の確認）をして、問題なければ main に取り込む。今度はあなたが「マージする側」です。</p>
+<p>ペアの人から教えてもらった PR 番号を使います。下の <i class=ph>番号</i> を、その数字に置き換えてください。</p>
+<h3>① PR の一覧と中身を見る</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr list
+gh pr view <i class=ph>番号</i>
+gh pr diff <i class=ph>番号</i></code></pre></div>
+<div class="out"><div class="cmd-h">gh pr list の表示の例</div><pre>Showing 2 of 2 open pull requests in que-dotcom/git-practice
+
+ID  TITLE                     BRANCH          CREATED AT
+#4  members に hanako を追加  add-hanako      about 2 minutes ago
+#3  members に taro を追加    add-taro        about 5 minutes ago</pre></div>
+<p>確認するポイント：</p>
+<ul>
+  <li>変更されたのは、その人の <code>members/○○.md</code> だけか（ほかの人のファイルを消したりしていないか）。</li>
+  <li>題名と説明が、変更の中身と合っているか。</li>
+</ul>
+<h3>② レビューの結果を書く</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr review <i class=ph>番号</i> --approve --body "確認しました。問題ありません！"</code></pre></div>
+<p><code>--approve</code> は「承認します」。直してほしいところがあるときは、代わりに <code>--request-changes --body "ここを直してください"</code>、ただのコメントなら <code>--comment --body "..."</code> を使います。</p>
+<div class="box tip"><span class="t">自分の PR は承認できない</span><p>GitHub では、自分の PR に <code>--approve</code> はできません（エラーになります）。だからペアで確認し合います。</p></div>
+<h3>③ マージする</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr merge <i class=ph>番号</i> --merge --delete-branch</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>✓ Merged pull request que-dotcom/git-practice#4 (members に hanako を追加)
+✓ Deleted remote branch add-hanako</pre></div>
+<ul>
+  <li><code>--merge</code>：ブランチのコミットをそのまま main に合流させる、いちばん基本のマージのしかた。</li>
+  <li><code>--delete-branch</code>：役目を終えた GitHub 上のブランチを消す。コミットは main に残るので、消しても記録は失われません。</li>
+</ul>
+<p>ペアの人にもあなたの PR を同じようにマージしてもらいます。</p>
+</section>
+
+<!-- 19 -->
+<section class="step" id="s19">
+<h2><span class="no">19</span>マージされたら、手元の main を最新にする</h2>
+<p class="goal">GitHub の main に入った変更を自分のパソコンに取り込み、使い終わったブランチを片付ける。</p>
+<p>GitHub でマージされても、あなたのパソコンの main は自動では変わりません。自分で取り込みます（pull）。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main
+git pull
+git log --oneline --graph</code></pre></div>
+<div class="out"><div class="cmd-h">git log --oneline --graph の表示の例</div><pre>*   9c1d0e4 (HEAD -> main, origin/main, origin/HEAD) Merge pull request #3 from que-dotcom/add-<i class=ph data-ph=user>ユーザー名</i>
+|\
+| * 5d1e8b2 members に自分のファイルを追加
+|/
+* 4e7a9c2 練習用リポジトリを作成</pre></div>
+<p>線で枝分かれと合流が描かれます。VS Code の Git Graph（左下のステータスバーの <span class="ui">Git Graph</span>）でも、同じものを図で見られます。<code>members</code> フォルダには、マージされたみんなのファイルも入っているはずです。</p>
+<p>使い終わった自分のブランチを片付けます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git branch -d add-<i class=ph data-ph=user>ユーザー名</i>
+git fetch --prune</code></pre></div>
+<ul>
+  <li><code>git branch -d</code>：手元のブランチを消す。main に取り込み済みのブランチしか消せないので安全です。</li>
+  <li><code>git fetch --prune</code>：GitHub で消されたブランチの「手元の控え」も整理する。</li>
+</ul>
+<div class="box ok"><span class="t">新しい作業を始めるときの決まり</span><p>新しくブランチを作る前に、必ず <code>git switch main</code> → <code>git pull</code> で main を最新にしてから <code>git switch -c 新しいブランチ名</code>。古い main から枝分かれすると、あとでコンフリクトが起きやすくなります。</p></div>
+</section>
+
+<!-- 20 -->
+<section class="step" id="s20">
+<h2><span class="no">20</span>わざとコンフリクトを起こす</h2>
+<p class="goal">2人が同じ行を別々に書きかえると何が起きるかを体験する。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 200" role="img" aria-label="2つのブランチが同じ行を変更し、片方がマージされたあと、もう片方がコンフリクトになる図">
+  <path class="ln" d="M40 110 H680"/>
+  <circle class="node" cx="110" cy="110" r="10"/>
+  <path class="ln-dim" d="M110 110 C140 110 160 44 200 44 H300 C340 44 360 110 390 110"/>
+  <circle class="node" cx="240" cy="44" r="9"/><circle class="node" cx="390" cy="110" r="11" style="stroke-width:3"/>
+  <text x="196" y="26" class="mono">board-ペアの人</text>
+  <path class="ln-warn dash" d="M110 110 C140 110 160 176 200 176 H520"/>
+  <circle class="node-warn" cx="260" cy="176" r="9"/>
+  <text x="300" y="168" class="mono warnt b">board-あなた</text>
+  <path class="ln-warn" d="M500 150 L540 190 M540 150 L500 190"/>
+  <text x="552" y="176" class="warnt b">衝突！</text>
+  <text x="40" y="96" class="mono">main</text>
+  <text x="400" y="96" class="small">ペアの PR が先にマージ</text>
+</svg>
+<figcaption>同じ行を2人が変えた。先にマージされた方が勝ち、あとの方の PR は「どちらを残す？」と止まる。</figcaption>
+</figure>
+<p><code>board.md</code> には「今日のひとこと：」という行が1行あります。<b>ペアの2人とも</b>、この同じ行を書きかえて PR を出します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main
+git pull
+git switch -c board-<i class=ph data-ph=user>ユーザー名</i></code></pre></div>
+<p><code>board.md</code> を開き、「今日のひとこと：」の行を自分の文に書きかえて保存します（ほかの人の文がすでに入っていても、その行を書きかえてください）。</p>
+<div class="file"><div class="cmd-h">board.md（書きかえる例）</div><pre># 掲示板
+
+今日のひとこと：<i class=ph data-ph=user>ユーザー名</i> です。よろしく！</pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add board.md
+git commit -m "掲示板にひとことを書いた"
+git push -u origin board-<i class=ph data-ph=user>ユーザー名</i>
+gh pr create --base main --title "掲示板：<i class=ph data-ph=user>ユーザー名</i> のひとこと" --body "board.md のひとことを書きかえました。"</code></pre></div>
+<p>2人とも PR を出したら、<b>どちらか1つの PR だけ</b>を、手順 18 のやり方でマージします。そのあと、マージされなかった方の人が、自分の PR の状態を確かめます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr view --json mergeable --jq .mergeable</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre><b>CONFLICTING</b>   ← コンフリクトしている（次の手順へ）
+MERGEABLE     ← 問題なくマージできる
+UNKNOWN       ← GitHub が計算中。数秒待ってもう一度</pre></div>
+<p>ブラウザの PR のページにも「This branch has conflicts that must be resolved」（解決が必要なコンフリクトがあります）と表示されます。</p>
+<details class="trouble"><summary>ペアがいない・一人で練習したいとき</summary><div>
+<p>GitHub に送らず、手元だけでコンフリクトを起こせます。<code>git commit -am</code> は「変更した（すでに Git が見張っている）ファイルを全部 add してコミット」の短縮形です。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main
+git switch -c solo-a
+<span class="c"># board.md のひとことを「Aの文」に変えて保存してから ↓</span>
+git commit -am "Aの文"
+git switch main
+git switch -c solo-b
+<span class="c"># board.md の同じ行を「Bの文」に変えて保存してから ↓</span>
+git commit -am "Bの文"
+git merge solo-a</code></pre></div>
+<p>コンフリクトが起きるので、次の手順 21 の「② ファイルを直す」以降と同じように直します。最後は push せずに、<code>git switch main</code> → <code>git branch -D solo-a solo-b</code> で練習用のブランチを消します（<code>-D</code> は取り込まれていないブランチも消す強い削除です。練習用以外には使わないでください）。</p></div></details>
+</section>
+
+<!-- 21 -->
+<section class="step" id="s21">
+<h2><span class="no">21</span>コンフリクトを解消する</h2>
+<p class="goal">最新の main を自分のブランチに取り込み、ぶつかった行をどうするか決めて直す。</p>
+<h3>① 最新の main を自分のブランチにマージする</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main
+git pull
+git switch board-<i class=ph data-ph=user>ユーザー名</i>
+git merge main</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>Auto-merging board.md
+<b>CONFLICT (content): Merge conflict in board.md</b>
+Automatic merge failed; fix conflicts and then commit the result.</pre></div>
+<p>「board.md でコンフリクトが起きた。直してからコミットしてね」という意味です。こわれたわけではありません。</p>
+<h3>② ファイルを直す</h3>
+<p><code>board.md</code> を開くと、Git が印をつけています。</p>
+<div class="file"><div class="cmd-h">board.md（コンフリクト中）</div><pre># 掲示板
+
+<b>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</b>
+今日のひとこと：<i class=ph data-ph=user>ユーザー名</i> です。よろしく！
+<b>=======</b>
+今日のひとこと：hanako です。がんばります！
+<b>&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</b></pre></div>
+<div class="tbl"><table>
+<tr><th>印</th><th>意味</th></tr>
+<tr><td><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> 〜 <code>=======</code></td><td>今いるブランチ（あなたの変更）</td></tr>
+<tr><td><code>=======</code> 〜 <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code></td><td>取り込もうとした main（先にマージされた変更）</td></tr>
+</table></div>
+<p>どう直すかは<b>人間が決めます</b>。今回は2人の文を両方残すことにして、印の行（<code>&lt;&lt;&lt;</code>、<code>===</code>、<code>&gt;&gt;&gt;</code>）を全部消し、こうします。</p>
+<div class="file"><div class="cmd-h">board.md（直したあと）</div><pre># 掲示板
+
+今日のひとこと：hanako です。がんばります！
+今日のひとこと：<i class=ph data-ph=user>ユーザー名</i> です。よろしく！</pre></div>
+<div class="box tip"><span class="t">VS Code のボタンを使ってもよい</span><p>コンフリクトの上に <span class="ui">現在の変更を取り込む</span>（Accept Current Change）、<span class="ui">入力側の変更を取り込む</span>（Accept Incoming Change）、<span class="ui">両方の変更を取り込む</span>（Accept Both Changes）という小さなボタンが出ます。「現在」が自分、「入力側」が main です。今回なら <span class="ui">両方の変更を取り込む</span> を押して、順番を整えれば同じ結果になります。</p></div>
+<p>保存したら、印が残っていないか <kbd>Ctrl</kbd>+<kbd>F</kbd> で <code>&lt;&lt;&lt;&lt;</code> を検索して確かめます。</p>
+<h3>③ 直したことを Git に伝えて、コミットする</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>On branch board-<i class=ph data-ph=user>ユーザー名</i>
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add &lt;file&gt;..." to mark resolution)
+        <b>both modified:   board.md</b></pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add board.md
+git commit --no-edit
+git push</code></pre></div>
+<ul>
+  <li><code>git add board.md</code>：「このファイルのコンフリクトは直しました」という合図。</li>
+  <li><code>git commit --no-edit</code>：Git が用意したメッセージ（Merge branch 'main' ...）のままでマージのコミットを作る。</li>
+</ul>
+<p>もう一度状態を見ると、マージできるようになっています。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr view --json mergeable --jq .mergeable</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>MERGEABLE</pre></div>
+<p>ペアの人にマージしてもらい、手順 19 と同じように main を最新にして、<code>board-<i class=ph data-ph=user>ユーザー名</i></code> ブランチを片付けます。</p>
+<details class="trouble"><summary>直すのをやめて、マージする前に戻したい</summary><div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git merge --abort</code></pre></div>
+<p>コンフリクトの途中なら、これで <code>git merge main</code> を打つ前の状態に戻ります。</p></div></details>
+<div class="box ok"><span class="t">コンフリクトを減らすコツ</span>
+<ul>
+  <li>作業を始める前に main を最新にする（手順 19 の決まり）。</li>
+  <li>ブランチは小さく、早めに PR を出してマージする。</li>
+  <li>同じファイルの同じ場所を同時に変えないよう、だれがどこをさわるか決める（共同開発の章のモジュール化）。</li>
+</ul></div>
+</section>
+
+<!-- 22 -->
+<section class="step" id="s22">
+<h2><span class="no">22</span>自分のリポジトリを作って、ページを書く</h2>
+<p class="goal">今度は自分が持ち主のリポジトリを作り、公開するための Web ページを1枚書く。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>cd $HOME\github
+gh repo create my-first-site --public --add-readme --clone
+cd my-first-site
+code .</code></pre></div>
+<div class="tbl"><table>
+<tr><th>部分</th><th>意味</th></tr>
+<tr><td><code>my-first-site</code></td><td>リポジトリの名前。公開したときの URL の一部になる。</td></tr>
+<tr><td><code>--public</code></td><td>だれでも見られるリポジトリにする（無料で Pages を使うために必要。発展の章でくわしく）。</td></tr>
+<tr><td><code>--add-readme</code></td><td>最初から <code>README.md</code> を入れておく。</td></tr>
+<tr><td><code>--clone</code></td><td>作ったらすぐ手元にクローンする。</td></tr>
+</table></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>✓ Created repository <i class=ph data-ph=user>ユーザー名</i>/my-first-site on github.com
+  https://github.com/<i class=ph data-ph=user>ユーザー名</i>/my-first-site
+Cloning into 'my-first-site'...</pre></div>
+<p>開いた VS Code で、いちばん上の階層に <code>index.html</code> という名前のファイルを作り、次を書いて保存します。<code>index.html</code> は「そのフォルダを開いたときに最初に表示されるページ」という決まった名前です。</p>
+<div class="file"><div class="cmd-h">index.html</div><pre>&lt;!DOCTYPE html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;<i class=ph data-ph=user>ユーザー名</i> のページ&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;はじめまして、<i class=ph data-ph=user>ユーザー名</i> です&lt;/h1&gt;
+  &lt;p&gt;GitHub Pages で公開した、はじめてのページです。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add index.html
+git commit -m "トップページを作成"
+git push</code></pre></div>
+<div class="box tip"><span class="t">ここでは main に直接コミットしています</span><p>自分ひとりしか使わないリポジトリなので、ブランチを作らずに main へ直接コミットしています。チームで使うリポジトリでは、必ずブランチを作って PR を出します。</p></div>
+</section>
+
+<!-- 23 -->
+<section class="step" id="s23">
+<h2><span class="no">23</span>GitHub Pages でインターネットに公開する</h2>
+<p class="goal">リポジトリの main ブランチの中身を、Web サイトとして公開する。</p>
+<p><b>GitHub Pages</b> は、リポジトリに置いた HTML・CSS・JavaScript・画像などのファイルを、そのまま Web サイトとして公開してくれる機能です。サーバーでプログラムを動かすことはできない「静的サイト」専用です。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 130" role="img" aria-label="push すると GitHub Pages がサイトを作り、URL で見られるようになる流れ">
+  <defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker></defs>
+  <rect class="boxs" x="10" y="34" width="170" height="62" rx="8"/><text x="95" y="62" text-anchor="middle" class="b">あなたのPC</text><text x="95" y="82" text-anchor="middle" class="small">index.html を編集</text>
+  <rect class="boxs" x="250" y="34" width="190" height="62" rx="8"/><text x="345" y="62" text-anchor="middle" class="b">リポジトリの main</text><text x="345" y="82" text-anchor="middle" class="small">GitHub</text>
+  <rect class="boxs-ac" x="510" y="34" width="200" height="62" rx="8"/><text x="610" y="62" text-anchor="middle" class="b">公開サイト</text><text x="610" y="82" text-anchor="middle" class="small mono">○○.github.io/リポジトリ名/</text>
+  <path class="ln" d="M180 65 H246" marker-end="url(#p1)"/><text x="213" y="24" text-anchor="middle" class="mono">git push</text>
+  <path class="ln" d="M440 65 H506" marker-end="url(#p1)"/><text x="473" y="24" text-anchor="middle" class="small">自動で作成（1〜2分）</text>
+</svg>
+</figure>
+<h3>① Pages をオンにする</h3>
+<p><code>my-first-site</code> フォルダの中で、次を打ちます。<code>{owner}</code> と <code>{repo}</code> は <b>そのまま</b> 打ちます。今いるリポジトリの持ち主と名前に、gh が自動で置き換えてくれます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh api -X POST "repos/{owner}/{repo}/pages" -f "source[branch]=main" -f "source[path]=/"</code></pre></div>
+<ul>
+  <li><code>gh api</code>：GitHub の機能を直接呼び出すコマンド。Pages の設定はこれで行います。</li>
+  <li><code>source[branch]=main</code>、<code>source[path]=/</code>：「main ブランチの、いちばん上の階層のファイルを公開する」という設定。</li>
+</ul>
+<div class="out"><div class="cmd-h">表示の例（一部）</div><pre>{
+  "url": "https://api.github.com/repos/<i class=ph data-ph=user>ユーザー名</i>/my-first-site/pages",
+  "status": null,
+  <b>"html_url": "https://<i class=ph data-ph=user>ユーザー名</i>.github.io/my-first-site/"</b>,
+  "build_type": "legacy",
+  "source": { "branch": "main", "path": "/" },
+  ...
+}</pre></div>
+<details class="trouble"><summary>ブラウザで設定したいとき</summary><div>
+<p>リポジトリのページで <span class="ui">Settings</span> → 左の <span class="ui">Pages</span> を開き、<span class="ui">Build and deployment</span> の Source を <span class="ui">Deploy from a branch</span>、Branch を <span class="ui">main</span> と <span class="ui">/ (root)</span> にして <span class="ui">Save</span> を押します。コマンドと同じ設定になります。</p></div></details>
+<h3>② できあがるのを待って、開く</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh api "repos/{owner}/{repo}/pages" --jq .status</code></pre></div>
+<p>数十秒〜2分ほど待ってから打ち、<code>built</code>（できあがり）と出たら公開されています。<code>building</code> や <code>null</code> のときは、もう少し待ってから打ち直します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>start https://<i class=ph data-ph=user>ユーザー名</i>.github.io/my-first-site/</code></pre></div>
+<p>ブラウザで自分のページが開けば、<b>インターネットに公開できました。</b>スマホからでも同じ URL で見られます。</p>
+<h3>③ 更新してみる</h3>
+<p><code>index.html</code> の文を少し変えて保存し、いつもの3つを打ちます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add index.html
+git commit -m "自己紹介の文を更新"
+git push</code></pre></div>
+<p>1〜2分後にページを再読み込みすると、内容が変わっています（古いまま見えるときは <kbd>Ctrl</kbd>+<kbd>F5</kbd> で再読み込み）。<b>push するだけでサイトが更新される</b>、これが Pages の便利なところです。</p>
+<div class="box warn"><span class="t">公開する前に必ず確認</span><p>Pages のサイトは世界中のだれでも見られます。本名、住所、学校名、顔写真、パスワードなど、知られて困る情報は書かないでください。リポジトリの中身（public なので）も同じです。</p></div>
+</section>
+
+<nav class="pager">
+  <a href="kiso.html"><small>← 前の章</small>基礎：準備からはじめての push まで</a>
+  <a class="next" href="hatten.html"><small>次の章 →</small>発展：private・Actions・Issue</a>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

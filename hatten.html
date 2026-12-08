@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発展：private・Actions・Issue｜はじめての Git と GitHub</title>
+<meta name="description" content="public と private のちがい、GitHub Actions による自動チェック、Issue で改良ポイントを整理する方法。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html">基礎</a></li>
+    <li><a href="ouyou.html">応用</a></li>
+    <li><a href="hatten.html" aria-current="page">発展</a></li>
+    <li><a href="kyodo.html">共同開発</a></li>
+    <li><a href="komattara.html">困ったとき</a></li>
+  </ul>
+  <label class="who">あなたのGitHubユーザー名 <input id="gh-user" placeholder="例: hokkai-taro" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="この章の手順"><h2>発展の手順</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">STAGE 3 / 発展　手順 24〜28</p>
+  <h1>見せる範囲を決め、チェックを自動にし、やることを整理する</h1>
+  <p class="lead">リポジトリの公開範囲（public と private）、push のたびにプログラムを自動で確かめる GitHub Actions、改良ポイントを1件ずつ管理する Issue を使います。応用の章で作った <code>my-first-site</code> を続けて使います。</p>
+</div>
+
+<!-- 24 -->
+<section class="step" id="s24">
+<h2><span class="no">24</span>public と private のちがいを知る</h2>
+<p class="goal">リポジトリの2つの公開範囲で、何がちがうのかを正しく知る。</p>
+<div class="tbl"><table>
+<tr><th></th><th>public（公開）</th><th>private（非公開）</th></tr>
+<tr><td>中身を見られる人</td><td>インターネット上の<b>だれでも</b></td><td>持ち主と、招待された人だけ</td></tr>
+<tr><td>書きこめる（push できる）人</td><td colspan="2" style="text-align:center">どちらも、<b>持ち主と招待された人だけ</b></td></tr>
+<tr><td>検索エンジンで見つかる</td><td>見つかる</td><td>見つからない</td></tr>
+<tr><td>GitHub Pages（無料プラン）</td><td>使える</td><td>使えない（有料プランなら使える）</td></tr>
+<tr><td>GitHub Actions（無料プラン）</td><td>標準の実行環境なら無料</td><td>毎月 2,000 分まで無料</td></tr>
+<tr><td>main を守るルール（ブランチ保護）</td><td>無料で使える</td><td>有料プランが必要</td></tr>
+</table></div>
+<div class="box warn"><span class="t">よくある勘ちがい</span><p>「public にするとだれでも書きかえられる」は<b>まちがい</b>です。public は「だれでも<b>見られる</b>」だけで、書きこめるのは招待した人だけです。だから基礎の章では、先生に招待してもらう必要がありました。</p></div>
+<h3>どちらを選ぶ？</h3>
+<ul>
+  <li><b>public</b>：見られて困らないもの。作品の公開、ポートフォリオ、Pages で公開するサイト、だれでも使ってほしいプログラム。</li>
+  <li><b>private</b>：チームで作りかけのもの、課題の答え、まだ人に見せたくないもの。</li>
+</ul>
+<div class="box warn"><span class="t">一度 public にしたものは、取り消せないと考える</span><p>public の間にだれかがコピーしたものは、あとで private にしても消えません。また、パスワードなどを一度でもコミットすると、ファイルを消しても<b>記録（履歴）の中に残ります</b>。秘密の情報は、最初からリポジトリに入れないのが原則です。</p></div>
+</section>
+
+<!-- 25 -->
+<section class="step" id="s25">
+<h2><span class="no">25</span>リポジトリを private にしてみる</h2>
+<p class="goal">公開範囲を切り替えて、ほかの人からどう見えるかを確かめる。</p>
+<div class="box warn"><span class="t">my-first-site では試さない</span><p>無料プランで <code>my-first-site</code> を private にすると、公開した Pages のサイトが止まってしまいます。練習用に新しいリポジトリを作って試します。</p></div>
+<h3>① 練習用の public リポジトリを作る</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh repo create visibility-test --public --add-readme</code></pre></div>
+<p>Edge で <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> を押して InPrivate ウィンドウ（ログインしていない状態のウィンドウ）を開き、次の URL を開きます。ログインしていなくても中身が見えます。</p>
+<div class="cmd"><div class="cmd-h">URL</div><pre><code>https://github.com/<i class=ph data-ph=user>ユーザー名</i>/visibility-test</code></pre></div>
+<h3>② private に切り替える</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh repo edit <i class=ph data-ph=user>ユーザー名</i>/visibility-test --visibility private --accept-visibility-change-consequences
+gh repo view <i class=ph data-ph=user>ユーザー名</i>/visibility-test --json visibility --jq .visibility</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>✓ Edited repository <i class=ph data-ph=user>ユーザー名</i>/visibility-test
+PRIVATE</pre></div>
+<p><code>--accept-visibility-change-consequences</code> は「公開範囲を変えたときに起きることを承知しました」という確認です。これをつけないと gh は変更してくれません。起きることの例：</p>
+<ul>
+  <li>スター（お気に入り）とウォッチ（更新の通知）がすべて消える。</li>
+  <li>無料プランでは、そのリポジトリの Pages のサイトが公開されなくなる。</li>
+</ul>
+<p>InPrivate ウィンドウを再読み込みすると、今度は <b>404（ページが見つかりません）</b> になります。ログインしている自分のブラウザでは、今までどおり見えます。</p>
+<h3>③ public に戻す</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh repo edit <i class=ph data-ph=user>ユーザー名</i>/visibility-test --visibility public --accept-visibility-change-consequences</code></pre></div>
+<div class="box tip"><span class="t">最初から private で作るなら</span><p><code>gh repo create リポジトリ名 --private --add-readme --clone</code> のように <code>--private</code> をつけます。共同開発の章で使います。</p></div>
+<details class="trouble"><summary>練習用リポジトリを消したいとき</summary><div>
+<p>リポジトリの削除は取り消せない操作なので、gh では特別な許可が必要です。ブラウザでリポジトリの <span class="ui">Settings</span> → いちばん下の <span class="ui">Danger Zone</span> → <span class="ui">Delete this repository</span> から消すのがかんたんです。名前を打って確認してから消えます。</p></div></details>
+</section>
+
+<!-- 26 -->
+<section class="step" id="s26">
+<h2><span class="no">26</span>GitHub Actions の準備をする</h2>
+<p class="goal">小さなプログラムと、それが正しいか確かめるテストと、テストを自動で動かす設定ファイルを作る。</p>
+<p><b>GitHub Actions</b> は、push やプルリクエストのたびに、GitHub のコンピュータが決められた作業を自動で実行してくれる機能です。ここでは「テスト（プログラムが正しく動くかの確認）」を自動で動かします。人が毎回確かめなくても、まちがいがあれば ✗ で教えてくれます。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 140" role="img" aria-label="push すると GitHub のコンピュータがテストを実行し、成功なら緑のチェック、失敗なら赤のバツがつく流れ">
+  <defs><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker></defs>
+  <rect class="boxs" x="10" y="40" width="160" height="60" rx="8"/><text x="90" y="66" text-anchor="middle" class="b">push / PR</text><text x="90" y="86" text-anchor="middle" class="small">きっかけ</text>
+  <rect class="boxs" x="240" y="40" width="210" height="60" rx="8"/><text x="345" y="66" text-anchor="middle" class="b">GitHub のコンピュータ</text><text x="345" y="86" text-anchor="middle" class="small mono">node --test を実行</text>
+  <rect class="boxs-ac" x="520" y="14" width="190" height="48" rx="8"/><text x="615" y="44" text-anchor="middle" class="b ac">✓ 成功（緑）</text>
+  <rect class="boxs" x="520" y="78" width="190" height="48" rx="8" style="stroke:#b3352e"/><text x="615" y="108" text-anchor="middle" class="b warnt">✗ 失敗（赤）</text>
+  <path class="ln" d="M170 70 H236" marker-end="url(#h1)"/>
+  <path class="ln" d="M450 62 L516 40" marker-end="url(#h1)"/><path class="ln" d="M450 80 L516 100" marker-end="url(#h1)"/>
+</svg>
+</figure>
+<p><code>my-first-site</code> フォルダを VS Code で開き（<code>cd $HOME\github\my-first-site</code> → <code>code .</code>）、次の4つのファイルを作ります。VS Code の「新しいファイル」で <code>js/price.js</code> のように <code>/</code> を入れて名前をつけると、フォルダも一緒に作られます。</p>
+<div class="file"><div class="cmd-h">package.json（このフォルダのプログラムの設定）</div><pre>{
+  "type": "module"
+}</pre></div>
+<p><code>"type": "module"</code> は「JavaScript のファイルを、<code>import</code> と <code>export</code> でつなぐ書き方（モジュール）で書きます」という宣言です。</p>
+<div class="file"><div class="cmd-h">js/price.js（プログラム本体）</div><pre>// 税込みの価格を計算する（税率10%、1円未満は四捨五入）
+export function addTax(price) {
+  return Math.round(price * 1.1);
+}</pre></div>
+<div class="file"><div class="cmd-h">test/price.test.js（テスト）</div><pre>import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addTax } from '../js/price.js';
+
+test('100円は税込み110円', () =&gt; {
+  assert.equal(addTax(100), 110);
+});
+
+test('250円は税込み275円', () =&gt; {
+  assert.equal(addTax(250), 275);
+});</pre></div>
+<p>テストは「この入力なら、この答えになるはず」を書いたものです。<code>assert.equal(実際の答え, 正しい答え)</code> が一致しなければ、テストは失敗します。</p>
+<div class="file"><div class="cmd-h">.github/workflows/check.yml（Actions の設定）</div><pre>name: 自動チェック
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - run: node --test</pre></div>
+<div class="tbl"><table>
+<tr><th>行</th><th>意味</th></tr>
+<tr><td><code>on:</code></td><td>いつ動かすか。main への push と、プルリクエストのとき。</td></tr>
+<tr><td><code>runs-on: ubuntu-latest</code></td><td>GitHub が用意する Linux のコンピュータで動かす。</td></tr>
+<tr><td><code>actions/checkout</code></td><td>リポジトリのファイルを、そのコンピュータに取ってくる。</td></tr>
+<tr><td><code>actions/setup-node</code></td><td>JavaScript を動かす Node.js を入れる（<code>lts/*</code> は長期サポート版の最新）。</td></tr>
+<tr><td><code>run: node --test</code></td><td>テストを実行する。<code>test</code> フォルダや <code>○○.test.js</code> のファイルが自動で探される。</td></tr>
+</table></div>
+<div class="box warn"><span class="t">YAML（.yml）は字下げが意味を持つ</span><p>行の先頭のスペースの数で入れ子を表します。上の見本をコピーして、字下げを変えないでください。タブ文字ではなくスペースを使います。</p></div>
+<h3>push する前に：gh に「Actions の設定を送る許可」を足す</h3>
+<p>最初のログイン（手順 06）の許可には、<code>.github/workflows</code> の中のファイルを送る許可が入っていません。このまま push すると断られるので、許可を足します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh auth refresh -h github.com -s workflow</code></pre></div>
+<p>手順 06 と同じように、表示されたコードをブラウザに入力して許可します。終わったら送ります。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add package.json js/price.js test/price.test.js .github/workflows/check.yml
+git commit -m "税込み計算とテスト、自動チェックを追加"
+git push</code></pre></div>
+<details class="trouble"><summary>「refusing to allow an OAuth App to create or update workflow ... without `workflow` scope」と出た</summary><div>
+<p>許可が足りていません。上の <code>gh auth refresh -h github.com -s workflow</code> をしてから、もう一度 <code>git push</code> します。</p></div></details>
+<details class="trouble"><summary>（やってもよい）自分のパソコンでもテストを動かしたい</summary><div>
+<p>Node.js を入れると、push する前に手元で確かめられます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements</code></pre></div>
+<p>VS Code を閉じて開き直してから、<code>my-first-site</code> フォルダで <code>node --test</code> を打ちます。<code>pass 2</code>、<code>fail 0</code> と出れば全部成功です。</p></div></details>
+</section>
+
+<!-- 27 -->
+<section class="step" id="s27">
+<h2><span class="no">27</span>Actions を動かして、失敗を見つけてもらう</h2>
+<p class="goal">自動チェックの結果を見る。わざとまちがえて、PR の段階で止めてもらう。</p>
+<h3>① さっきの push の結果を見る</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh run list --limit 3</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>STATUS  TITLE                              WORKFLOW                     BRANCH  EVENT    ID           ELAPSED  AGE
+<b>✓       税込み計算とテスト、自動チェックを追加  自動チェック                 main    push     1234567890   14s      about 1 minute ago</b>
+✓       税込み計算とテスト、自動チェックを追加  pages build and deployment   main    dynamic  1234567880   31s      about 1 minute ago</pre></div>
+<p><code>✓</code> なら成功です。まだ動いている間は黄色の <code>*</code> が出ます（少し待ってからもう一度）。<code>pages build and deployment</code> は Pages の更新で、こちらも Actions の仕組みで動いています。ブラウザで見るときは <code>gh browse</code> で開いて <span class="ui">Actions</span> タブを押します。</p>
+<h3>② 機能を足すブランチで、わざとまちがえる</h3>
+<p>8% の軽減税率の計算を足します。ところが、うっかり <code>1.08</code> を <code>1.8</code> と打ちまちがえてしまった、という場面です。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch -c add-reduced-tax</code></pre></div>
+<div class="file"><div class="cmd-h">js/price.js の最後に足す</div><pre>
+// 軽減税率8%の税込み価格（わざとまちがえている）
+export function addReducedTax(price) {
+  return Math.round(price * 1.8);
+}</pre></div>
+<div class="file"><div class="cmd-h">test/price.test.js：3行目の import を書きかえ、最後にテストを足す</div><pre>import { addTax, addReducedTax } from '../js/price.js';   // ← 3行目をこう変える
+
+test('100円は軽減税率で108円', () =&gt; {
+  assert.equal(addReducedTax(100), 108);
+});</pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add js/price.js test/price.test.js
+git commit -m "軽減税率の計算を追加"
+git push -u origin add-reduced-tax
+gh pr create --base main --title "軽減税率の計算を追加" --body "8%の税込み計算を足しました。"
+gh pr checks --watch</code></pre></div>
+<p><code>gh pr checks --watch</code> は、チェックが終わるまで待って結果を見せてくれます。</p>
+<div class="out"><div class="cmd-h">表示の例</div><pre>Some checks were not successful
+0 cancelled, <b>1 failing</b>, 0 successful, 0 skipped, and 0 pending checks
+
+   NAME                      DESCRIPTION  ELAPSED  URL
+<span class="del">X  自動チェック/test (pull_request)        12s      https://github.com/...</span></pre></div>
+<p>どこで失敗したかを見ます。一覧が出たら、いちばん上（今の失敗）を選んで <kbd>Enter</kbd>。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh run view --log-failed</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例（大事なところ）</div><pre>✖ 100円は軽減税率で108円
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  <b>180 !== 108</b></pre></div>
+<p>「108 になるはずが 180 だった」と教えてくれています。PR のページにも赤い ✗ がつくので、レビューする人も「このままマージしてはいけない」と分かります。</p>
+<h3>③ 直して、もう一度</h3>
+<p><code>js/price.js</code> の <code>1.8</code> を <code>1.08</code> に直し、コメントの「（わざとまちがえている）」も消して保存します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git commit -am "軽減税率の計算のまちがいを直す"
+git push
+gh pr checks --watch</code></pre></div>
+<div class="out"><div class="cmd-h">表示の例</div><pre>All checks were successful
+0 cancelled, 0 failing, <b>1 successful</b>, 0 skipped, and 0 pending checks</pre></div>
+<p>全部成功したら、自分のリポジトリなので自分でマージして、main を最新にします。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr merge --merge --delete-branch
+git switch main
+git pull</code></pre></div>
+<div class="box ok"><span class="t">Actions の役目</span><p>Actions は「決まったことを、毎回、もれなく確かめる」係です。テストが通ることは最低限の条件で、仕様として正しいか、読みやすいかは人のレビューで見ます。</p></div>
+</section>
+
+<!-- 28 -->
+<section class="step" id="s28">
+<h2><span class="no">28</span>Issue で改良ポイントを整理する</h2>
+<p class="goal">「やりたいこと」「直したいこと」を1件ずつ Issue に書き、ブランチ・PR とつなげて片付ける。</p>
+<p><b>Issue（イシュー）</b>はリポジトリについた「やることカード」です。思いついた改良点やバグを、忘れないうちに1件1枚で書いておきます。</p>
+<h3>① Issue を作る</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh issue create --title "自己紹介に好きな本の欄を足す" --body "なぜ：自己紹介をもう少し詳しくしたい。完了条件：トップページに「好きな本」の見出しと、本の名前が1冊表示される。" --label enhancement
+gh issue create --title "ページの下に最終更新日を書く" --body "なぜ：いつの情報か分かるようにしたい。完了条件：ページのいちばん下に「最終更新：2026年12月8日」のように日付が表示される。" --label enhancement
+gh issue list</code></pre></div>
+<div class="out"><div class="cmd-h">gh issue list の表示の例</div><pre>Showing 2 of 2 open issues in <i class=ph data-ph=user>ユーザー名</i>/my-first-site
+
+ID  TITLE                         LABELS       UPDATED
+#5  ページの下に最終更新日を書く  enhancement  about 1 minute ago
+#4  自己紹介に好きな本の欄を足す  enhancement  about 1 minute ago</pre></div>
+<p>番号は、PR と同じ通し番号になるので、1 からとは限りません。</p>
+<div class="box tip"><span class="t">よい Issue の書き方</span>
+<ul>
+  <li><b>題名</b>：何をするか、何が困っているかを1行で。</li>
+  <li><b>なぜ</b>：それをする理由。あとで優先順位を決めるときに役立つ。</li>
+  <li><b>完了条件</b>：どうなったら「できた」と言えるか。これがないと終わりが決められない。</li>
+  <li><b>ラベル</b>：<code>bug</code>（不具合）、<code>enhancement</code>（改良・新機能）、<code>question</code>（質問）など。最初から用意されています。</li>
+  <li><b>大きさ</b>：1つの Issue は、1つのブランチ・1つの PR で終わる大きさに。大きすぎたら分ける。</li>
+</ul></div>
+<h3>② 担当を決めて、Issue からブランチを作る</h3>
+<p>「自己紹介に好きな本の欄を足す」の番号（例では <code>4</code>）を使います。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh issue edit <i class=ph>番号</i> --add-assignee "@me"
+gh issue develop <i class=ph>番号</i> --checkout</code></pre></div>
+<ul>
+  <li><code>--add-assignee "@me"</code>：担当者を自分にする。PowerShell では <code>@</code> に特別な意味があるので、<code>"@me"</code> と<b>必ず引用符で囲みます</b>。</li>
+  <li><code>gh issue develop ... --checkout</code>：その Issue につながったブランチ（例：<code>4-自己紹介に好きな本の欄を足す</code> のような名前）を GitHub に作り、そこに切り替える。</li>
+</ul>
+<h3>③ 作業して、PR で Issue を閉じる</h3>
+<p><code>index.html</code> に好きな本の見出しと本の名前を足して保存し、送ります。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add index.html
+git commit -m "好きな本の欄を追加"
+git push -u origin HEAD
+gh pr create --base main --title "好きな本の欄を追加" --body "Closes #<i class=ph>番号</i>"</code></pre></div>
+<ul>
+  <li><code>HEAD</code>：「今いるブランチ」のこと。長いブランチ名を打たずにすみます。</li>
+  <li><code>Closes #番号</code>：この PR が main にマージされると、その番号の Issue が<b>自動で閉じます</b>。<code>Fixes #番号</code> や <code>Resolves #番号</code> でも同じです。</li>
+</ul>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh pr checks --watch
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+gh issue list --state closed</code></pre></div>
+<p>閉じた Issue の一覧に「自己紹介に好きな本の欄を足す」が入っていれば成功です。もう1件の「ページの下に最終更新日を書く」は、練習として同じ流れで自分で片付けてみましょう。</p>
+<div class="box ok"><span class="t">発展までの流れ</span><p>Issue に書く → Issue からブランチ → コミット・push → PR（<code>Closes #番号</code>）→ Actions が ✓ → レビュー → マージ → Issue が自動で閉じる。<b>この1周が、チーム開発の基本の形</b>です。次の章では、これを仲間と一緒に回します。</p></div>
+</section>
+
+<nav class="pager">
+  <a href="ouyou.html"><small>← 前の章</small>応用：プルリクエスト・コンフリクト・Pages</a>
+  <a class="next" href="kyodo.html"><small>次の章 →</small>共同開発：チームで作る</a>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>先生向けの準備｜はじめての Git と GitHub</title>
+<meta name="description" content="練習用リポジトリの準備と、受講者の招待のしかた。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html">基礎</a></li>
+    <li><a href="ouyou.html">応用</a></li>
+    <li><a href="hatten.html">発展</a></li>
+    <li><a href="kyodo.html">共同開発</a></li>
+    <li><a href="komattara.html">困ったとき</a></li>
+  </ul>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="このページの内容"><h2>先生向け</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">FOR TEACHERS</p>
+  <h1>先生向けの準備</h1>
+  <p class="lead">基礎・応用の章では、受講者全員が練習用リポジトリ <a href="https://github.com/que-dotcom/git-practice" target="_blank" rel="noopener">que-dotcom/git-practice</a> に push します。そのための招待と、授業後の片付けの手順です。コマンドは、リポジトリの持ち主（que-dotcom）のアカウントでログインした gh で打ちます。</p>
+</div>
+
+<section class="step" id="t1" data-nocheck>
+<h2><span class="no">1</span>受講者を招待する</h2>
+<p>受講者から集めたユーザー名を並べて、まとめて招待します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell（先生）</div><pre><code>$names = "user-a", "user-b", "user-c"
+foreach ($n in $names) {
+  gh api -X PUT "repos/que-dotcom/git-practice/collaborators/$n" --silent
+  Write-Output "招待しました：$n"
+}</code></pre></div>
+<p>招待中の人と、受けた人の一覧：</p>
+<div class="cmd"><div class="cmd-h">PowerShell（先生）</div><pre><code>gh api "repos/que-dotcom/git-practice/invitations" --jq ".[].invitee.login"
+gh api "repos/que-dotcom/git-practice/collaborators" --jq ".[].login"</code></pre></div>
+<ul>
+  <li>招待は7日で期限が切れます。切れたら同じコマンドでもう一度招待します。</li>
+  <li>個人アカウントのリポジトリでは、コラボレーターは全員「書きこみ可」です（PR のマージもできます）。設定の変更や削除はできません。</li>
+  <li>ブラウザなら <span class="ui">Settings</span> → <span class="ui">Collaborators</span> → <span class="ui">Add people</span>。</li>
+</ul>
+</section>
+
+<section class="step" id="t2" data-nocheck>
+<h2><span class="no">2</span>（任意）main を守るルールをつける</h2>
+<p>練習用リポジトリは public なので、無料プランでもルールセットが使えます。だれかがまちがえて main に直接 push するのを防げます。</p>
+<ol>
+  <li><a href="https://github.com/que-dotcom/git-practice/settings/rules" target="_blank" rel="noopener">Settings → Rules → Rulesets</a> を開き、<span class="ui">New ruleset</span> → <span class="ui">New branch ruleset</span>。</li>
+  <li>名前（例：protect-main）、<span class="ui">Enforcement status</span> を <span class="ui">Active</span>、<span class="ui">Target branches</span> で <span class="ui">Include default branch</span>。</li>
+  <li><span class="ui">Require a pull request before merging</span> にチェック（承認の必要数は 0 のままなら、受講者どうしでマージする練習もそのまま進められます）。</li>
+  <li><span class="ui">Create</span> で保存。</li>
+</ol>
+</section>
+
+<section class="step" id="t3" data-nocheck>
+<h2><span class="no">3</span>授業のあとの片付け</h2>
+<p>次の回のために <code>board.md</code> を元に戻すときも、ブランチを作って PR で戻します（2 のルールをつけていると、main へ直接 push できないため）。</p>
+<div class="cmd"><div class="cmd-h">PowerShell（先生、git-practice のフォルダで）</div><pre><code>git switch main
+git pull
+git switch -c reset-board
+<span class="c"># VS Code で board.md を元の3行（# 掲示板／空行／今日のひとこと：（ここを書きかえてください））に戻して保存してから ↓</span>
+git commit -am "掲示板を元に戻す"
+git push -u origin HEAD
+gh pr create --base main --title "掲示板を元に戻す" --body "次の回のために board.md を初期状態に戻します。"
+gh pr merge --merge --delete-branch</code></pre></div>
+<p>受講者のアクセスを外すとき：</p>
+<div class="cmd"><div class="cmd-h">PowerShell（先生）</div><pre><code>gh api -X DELETE "repos/que-dotcom/git-practice/collaborators/ユーザー名"</code></pre></div>
+<p>残ったブランチの一覧と削除：</p>
+<div class="cmd"><div class="cmd-h">PowerShell（先生）</div><pre><code>gh api "repos/que-dotcom/git-practice/branches" --jq ".[].name"
+git push origin --delete ブランチ名</code></pre></div>
+</section>
+
+<section class="step" id="t4" data-nocheck>
+<h2><span class="no">4</span>授業で気をつけること</h2>
+<ul>
+  <li>手順 07 で noreply のメールアドレスを設定するので、受講者の本当のメールアドレスはコミットに残りません。</li>
+  <li>応用の手順 20〜21 のコンフリクトは、ペアのどちらかの PR を先にマージすることで必ず起きます。人数が奇数のときは、手順 20 の「一人で練習したいとき」を使えます。</li>
+  <li>発展の手順 26 で <code>gh auth refresh -s workflow</code>（Actions の設定ファイルを送る許可）が必要になります。ブラウザでの承認があるので、時間に余裕をみてください。</li>
+  <li>学校のネットワークで github.com や winget の通信が制限されていないか、事前に確かめておくと安心です。</li>
+</ul>
+</section>
+
+<nav class="pager">
+  <a href="./"><small>← もどる</small>はじめに</a>
+  <span></span>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

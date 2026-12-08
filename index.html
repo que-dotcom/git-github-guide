@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめての Git と GitHub</title>
+<meta name="description" content="Git と GitHub をはじめて使う人のための手順書。アカウント作成から、ブランチ、プルリクエスト、Pages、Actions、Issue、チーム開発まで一つの流れで。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18M6 9c0 4 12 2 12 8" fill="none" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="5" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="6" cy="19" r="2.4" fill="#fff" stroke="#15191d" stroke-width="2"/><circle cx="18" cy="17" r="2.6" fill="#0b7a84"/></svg>はじめての Git と GitHub</a>
+  <ul class="stages">
+    <li><a href="kiso.html">基礎</a></li>
+    <li><a href="ouyou.html">応用</a></li>
+    <li><a href="hatten.html">発展</a></li>
+    <li><a href="kyodo.html">共同開発</a></li>
+    <li><a href="komattara.html">困ったとき</a></li>
+  </ul>
+  <label class="who">あなたのGitHubユーザー名 <input id="gh-user" placeholder="アカウントを作ったら入力" autocomplete="off" spellcheck="false"></label>
+</header>
+
+<div class="layout">
+<nav class="side" aria-label="このページの内容"><h2>はじめに</h2></nav>
+<main><div class="doc">
+
+<div class="lead-head">
+  <p class="kicker">GIT &amp; GITHUB — FROM ZERO TO TEAM</p>
+  <h1>はじめての Git と GitHub</h1>
+  <p class="lead">GitHub のアカウントを作るところから、チームで1つのアプリを作るところまで。Git も GitHub もさわったことがない人が、上から順番に進めれば最後までたどり着けるように書いた手順書です。</p>
+</div>
+
+<figure class="fig">
+<svg viewBox="0 0 720 210" role="img" aria-label="基礎、応用、発展、共同開発の4つの段階を、main ブランチと枝分かれで表した道のり">
+  <path class="ln" d="M30 150 H690"/>
+  <path class="ln-ac" d="M70 150 C100 150 110 70 150 70 H210 C250 70 260 150 290 150"/>
+  <path class="ln-ac" d="M290 150 C320 150 330 70 370 70 H410 C450 70 460 150 490 150"/>
+  <path class="ln-ac" d="M490 150 C520 150 530 70 570 70 H600 C640 70 650 150 680 150"/>
+  <circle class="node" cx="70" cy="150" r="9"/>
+  <circle class="node-ac" cx="180" cy="70" r="9"/><circle class="node" cx="290" cy="150" r="11" style="stroke-width:3"/>
+  <circle class="node-ac" cx="390" cy="70" r="9"/><circle class="node" cx="490" cy="150" r="11" style="stroke-width:3"/>
+  <circle class="node-ac" cx="585" cy="70" r="9"/><circle class="node" cx="680" cy="150" r="11" style="stroke-width:3"/>
+  <text x="70" y="182" text-anchor="middle" class="b">基礎</text><text x="70" y="200" text-anchor="middle" class="small">準備〜push</text>
+  <text x="180" y="44" text-anchor="middle" class="b">応用</text><text x="180" y="28" text-anchor="middle" class="small">PR・コンフリクト・Pages</text>
+  <text x="390" y="44" text-anchor="middle" class="b">発展</text><text x="390" y="28" text-anchor="middle" class="small">private・Actions・Issue</text>
+  <text x="585" y="44" text-anchor="middle" class="b">共同開発</text><text x="585" y="28" text-anchor="middle" class="small">チームで作る</text>
+  <text x="290" y="182" text-anchor="middle" class="small">マージ</text><text x="490" y="182" text-anchor="middle" class="small">マージ</text><text x="680" y="182" text-anchor="middle" class="small">完成</text>
+</svg>
+<figcaption>この手順書そのものが、Git のブランチとマージの形になっています。</figcaption>
+</figure>
+
+<nav class="route" aria-label="章の一覧">
+  <a href="kiso.html"><span class="lv">STAGE 1<b>基礎</b></span><span><p class="what">GitHub のアカウントを作る／VS Code と拡張機能、Git、GitHub CLI を入れる／先生のリポジトリをクローンする／ブランチを作って切り替え、編集する／差分を調べて、自分のブランチへ push する</p><span class="steps">手順 01〜16</span></span></a>
+  <a href="ouyou.html"><span class="lv">STAGE 2<b>応用</b></span><span><p class="what">自分のブランチから main へプルリクエストを出し、マージしてもらう・する／コンフリクトを起こして解消する／GitHub Pages で静的サイトを公開する</p><span class="steps">手順 17〜23</span></span></a>
+  <a href="hatten.html"><span class="lv">STAGE 3<b>発展</b></span><span><p class="what">public と private のちがいを知り、private にする／GitHub Actions でプログラムを自動チェックする／Issue で改良ポイントを整理する</p><span class="steps">手順 24〜28</span></span></a>
+  <a href="kyodo.html"><span class="lv">STAGE 4<b>共同開発</b></span><span><p class="what">private リポジトリにコラボレーターを登録する／要件定義／使う言語の決め方／ファイルのモジュール化／AI エージェントとの連携／データベースとバックエンドの入り口</p><span class="steps">手順 29〜36</span></span></a>
+  <a href="komattara.html"><span class="lv">HELP<b>困ったとき</b></span><span><p class="what">よくあるエラーの直し方と、コマンドの早見表</p></span></a>
+</nav>
+
+<section class="step" id="how" data-nocheck>
+<h2><span class="no">!</span>このサイトの読み方</h2>
+<h3>黒い箱は「打つもの」、点線の箱は「出てくるもの」</h3>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status</code></pre></div>
+<p>黒い箱はターミナルに打つコマンドです。右上の <span class="ui">コピー</span> を押して、ターミナルに貼り付け（<kbd>Ctrl</kbd>+<kbd>V</kbd>）、<kbd>Enter</kbd> で実行します。<code>#</code> から後ろは説明（コメント）なので、打たなくてもかまいません。</p>
+<div class="out"><div class="cmd-h">表示の例</div><pre>On branch main
+nothing to commit, working tree clean</pre></div>
+<p>点線の箱は、うまくいったときに出てくる表示の例です。日付や番号などは人によってちがいます。</p>
+<h3>色のついた文字は「自分のものに置き換える」</h3>
+<p>コマンドの中の <i class=ph data-ph=user>ユーザー名</i> のような色つきの部分は、自分のものに置き換えて打ちます。<b>ページのいちばん上の欄に GitHub のユーザー名を入れると、全ページのユーザー名が自動で置き換わります</b>（入れた名前はこのブラウザの中だけに保存されます）。<i class=ph>番号</i> のように自動で変わらないものは、手で置き換えてください。</p>
+<h3>1つできたらチェック</h3>
+<p>各手順の最後にある「この手順ができた」にチェックを入れると、左の目次に ✓ がつきます。続きから再開するときの目印にしてください。</p>
+</section>
+
+<section class="step" id="need" data-nocheck>
+<h2><span class="no">!</span>用意するもの</h2>
+<ul>
+  <li><b>Windows 10 または 11 のパソコン</b>（このサイトの手順は Windows 用です）</li>
+  <li><b>インターネット</b></li>
+  <li><b>メールアドレス</b>（GitHub の登録に使います）</li>
+  <li><b>スマホ</b>（2要素認証に使います）</li>
+  <li>学校のパソコンでアプリを入れられない設定になっているときは、先生に相談してください。</li>
+</ul>
+<div class="box tip"><span class="t">先生へ</span><p>授業の前の準備（練習用リポジトリへの招待のしかたなど）は <a href="sensei.html">先生向けの準備</a> にまとめています。</p></div>
+</section>
+
+<nav class="pager">
+  <span></span>
+  <a class="next" href="kiso.html"><small>はじめる →</small>基礎：準備からはじめての push まで</a>
+</nav>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+</div></main>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
