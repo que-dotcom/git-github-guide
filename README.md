@@ -12,3 +12,5 @@ Git と GitHub をはじめて使う人のための手順書です（Windows 向
 練習用リポジトリ：https://github.com/que-dotcom/git-practice
 
 HTML・CSS・JavaScript だけの静的サイトです。`main` ブランチのいちばん上の階層を GitHub Pages で公開しています。
+
+誤字や分かりにくいところは Issue で教えてください。
