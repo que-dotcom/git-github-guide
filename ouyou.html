@@ -125,6 +125,7 @@ git fetch --prune</code></pre></div>
   <li><code>git branch -d</code>：手元のブランチを消す。main に取り込み済みのブランチしか消せないので安全です。</li>
   <li><code>git fetch --prune</code>：GitHub で消されたブランチの「手元の控え」も整理する。</li>
 </ul>
+<p>自分の PR を自分で <code>gh pr merge --delete-branch</code> したときは、gh が main への切り替えと手元のブランチの削除まで自動でしてくれます。そのときは <code>git branch -d</code> で「branch ... not found」と出ますが、もう消えているだけなので問題ありません。</p>
 <div class="box ok"><span class="t">新しい作業を始めるときの決まり</span><p>新しくブランチを作る前に、必ず <code>git switch main</code> → <code>git pull</code> で main を最新にしてから <code>git switch -c 新しいブランチ名</code>。古い main から枝分かれすると、あとでコンフリクトが起きやすくなります。</p></div>
 </section>
 

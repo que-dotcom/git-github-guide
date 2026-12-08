@@ -237,10 +237,11 @@ ID  TITLE                         LABELS       UPDATED
 <h3>② 担当を決めて、Issue からブランチを作る</h3>
 <p>「自己紹介に好きな本の欄を足す」の番号（例では <code>4</code>）を使います。</p>
 <div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh issue edit <i class=ph>番号</i> --add-assignee "@me"
-gh issue develop <i class=ph>番号</i> --checkout</code></pre></div>
+gh issue develop <i class=ph>番号</i> --checkout --name <i class=ph>番号</i>-add-favorite-book</code></pre></div>
 <ul>
   <li><code>--add-assignee "@me"</code>：担当者を自分にする。PowerShell では <code>@</code> に特別な意味があるので、<code>"@me"</code> と<b>必ず引用符で囲みます</b>。</li>
-  <li><code>gh issue develop ... --checkout</code>：その Issue につながったブランチ（例：<code>4-自己紹介に好きな本の欄を足す</code> のような名前）を GitHub に作り、そこに切り替える。</li>
+  <li><code>gh issue develop ... --checkout</code>：その Issue につながったブランチを GitHub に作り、そこに切り替える。</li>
+  <li><code>--name 番号-add-favorite-book</code>：ブランチの名前。つけないと Issue の題名（日本語）がそのまま名前になって打ちにくいので、「Issue番号-英語の短い説明」をつけます。</li>
 </ul>
 <h3>③ 作業して、PR で Issue を閉じる</h3>
 <p><code>index.html</code> に好きな本の見出しと本の名前を足して保存し、送ります。</p>
