@@ -259,3 +259,11 @@ footer.foot { font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--
 
 /* 等幅の合字（-> を矢印にするなど）を止める：打つ文字と見える文字をそろえる */
 code, pre, kbd, .mono, .who input { font-variant-ligatures: none !important; font-feature-settings: "liga" 0, "calt" 0 !important; }
+
+/* AI への頼み方の例（コピーできる） */
+.file.prompt { border-color: #9fcfd3; }
+.file.prompt .cmd-h { display: flex; justify-content: space-between; align-items: center; background: var(--accent-weak); color: var(--accent-ink); }
+.file.prompt pre { white-space: pre-wrap; word-break: break-word; }
+.file.prompt .copy { background: #fff; color: var(--accent-ink); border: 1px solid #9fcfd3; }
+.file.prompt .copy:hover { background: #f1f8f8; }
+.file.prompt .copy.did { background: var(--accent); color: #fff; }

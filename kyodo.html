@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>共同開発：チームで作る｜はじめての Git と GitHub</title>
-<meta name="description" content="private リポジトリに仲間を招待する、要件定義、言語の決め方、モジュール化、AIエージェントとの連携、データベースとバックエンドの入り口。">
+<title>共同開発：AI エージェントとチームで作る｜はじめての Git と GitHub</title>
+<meta name="description" content="private リポジトリに仲間を招待し、コーディングエージェント（Gemini・ChatGPT・Claude）と一緒に、要件定義からフロントエンド、モジュール化、データベースとバックエンドの入り口まで進める。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -25,17 +25,19 @@
 <main><div class="doc">
 
 <div class="lead-head">
-  <p class="kicker">STAGE 4 / 共同開発　手順 29〜36</p>
-  <h1>チームで1つのものを作る</h1>
-  <p class="lead">3〜5人のチームで、private リポジトリを使って1つのアプリを作る流れです。道具の使い方に加えて、「何を作るか決める」「どう分担するか決める」「AI に手伝ってもらう」「データをみんなで共有する」ための考え方を学びます。</p>
+  <p class="kicker">STAGE 4 / 共同開発　手順 29〜41</p>
+  <h1>AI エージェントと、チームで1つのものを作る</h1>
+  <p class="lead">3〜5人のチームで、private リポジトリを使って1つのアプリを作ります。プログラムは<b>コーディングエージェント（AI）に書いてもらう</b>前提で進めます。人間の仕事は「何を作るか決める」「頼み方を考える」「AI が書いたものを確かめる」「チームで合わせる」ことです。</p>
 </div>
 
-<div class="box tip"><span class="t">この章の例：部活の備品貸し出しアプリ</span><p>説明では「部活の備品をだれが借りているか記録するアプリ」を例にします。動く見本があります：<a href="examples/kashidashi/" target="_blank" rel="noopener">備品の貸し出し記録（見本）</a>。チームで別のテーマを選んでもかまいません。</p></div>
+<div class="box tip"><span class="t">この章の例：部活の備品貸し出しアプリ</span><p>説明では「部活の備品をだれが借りているか記録するアプリ」を例にします。完成形の見本があります：<a href="examples/kashidashi/" target="_blank" rel="noopener">備品の貸し出し記録（見本）</a>。チームで別のテーマを選んでもかまいません。</p></div>
+<div class="box ok"><span class="t">応用の手順 21（コンフリクト）まで終わっていれば始められます</span><p>発展の章を飛ばした人のために、この章で使う「private」「Issue」「Actions」は、出てきたところで短く説明します。くわしく知りたくなったら <a href="hatten.html">発展の章</a> を読んでください。</p></div>
 
 <!-- 29 -->
 <section class="step" id="s29">
 <h2><span class="no">29</span>private リポジトリを作り、仲間をコラボレーターに登録する</h2>
 <p class="goal">チームのリーダーが非公開のリポジトリを作り、メンバーを招待する。</p>
+<p>リポジトリには2つの公開範囲があります。<b>public</b> はだれでも中身を<b>見られる</b>（書きこめるのは招待された人だけ）、<b>private</b> は招待された人しか見られない、です。チームの作りかけのものは private にします。</p>
 <h3>リーダーがすること</h3>
 <p>まず、メンバー全員のユーザー名を集めます。</p>
 <div class="cmd"><div class="cmd-h">PowerShell（リーダー）</div><pre><code>cd $HOME\github
@@ -44,7 +46,7 @@ cd team-app
 gh api -X PUT "repos/{owner}/{repo}/collaborators/<i class=ph>メンバーのユーザー名</i>"</code></pre></div>
 <ul>
   <li><code>--private</code>：非公開のリポジトリにする。</li>
-  <li><code>gh api -X PUT ".../collaborators/名前"</code>：その人をコラボレーター（共同作業者）として招待する。メンバーの人数分、名前を変えてくり返します。</li>
+  <li><code>gh api -X PUT ".../collaborators/名前"</code>：その人をコラボレーター（共同作業者）として招待する。メンバーの人数分、名前を変えてくり返します。<code>{owner}</code> と <code>{repo}</code> はそのまま打ちます（gh が今いるリポジトリに置き換えます）。</li>
 </ul>
 <p>招待中の人と、登録済みの人は次で確かめられます。</p>
 <div class="cmd"><div class="cmd-h">PowerShell（リーダー）</div><pre><code>gh api "repos/{owner}/{repo}/invitations" --jq ".[].invitee.login"
@@ -71,36 +73,166 @@ code .</code></pre></div>
 <section class="step" id="s30">
 <h2><span class="no">30</span>チームの約束を決めて、README に書く</h2>
 <p class="goal">だれがやっても同じやり方になるよう、作業の決まりを文章にしておく。</p>
-<p>無料プランの private リポジトリでは「main に直接 push できないようにする」設定（ブランチ保護）が使えません。だからこそ、<b>約束を決めて全員で守る</b>ことが大切です。リーダーが <code>README.md</code> に次のような約束を書き、ブランチを作って PR で入れます（最初の練習になります）。</p>
+<p>無料プランの private リポジトリでは「main に直接 push できないようにする」設定が使えません。だからこそ、<b>約束を決めて全員で守る</b>ことが大切です。AI を使うときの約束も、ここで一緒に決めます。</p>
 <div class="file"><div class="cmd-h">README.md に足す例</div><pre>## 作業の約束
 
-1. やることは必ず Issue にする（1つの Issue = 1つのブランチ = 1つの PR）
+1. やることは Issue（やることカード）にする。1つの Issue = 1つのブランチ = 1つの PR
 2. main に直接 push しない。作業を始める前に main を pull して最新にする
 3. ブランチ名は「Issue番号-内容」（例：12-add-return-button）
 4. PR の説明に「Closes #番号」を書く
 5. 自分以外の1人が確認（approve）してからマージする
-6. 自動チェック（Actions）が ✗ の PR はマージしない
-7. パスワードや APIキーはリポジトリに入れない</pre></div>
+6. AI が書いたコードも、頼んだ人が中身を説明できるまで確かめてから PR にする
+7. パスワードや APIキー、個人情報はリポジトリにも AI にも渡さない</pre></div>
 <div class="cmd"><div class="cmd-h">PowerShell（リーダー）</div><pre><code>git switch -c add-team-rules
 <span class="c"># README.md を編集して保存してから ↓</span>
 git add README.md
 git commit -m "作業の約束を追加"
 git push -u origin HEAD
 gh pr create --base main --title "作業の約束を追加" --body "チームの作業の約束を README に書きました。"</code></pre></div>
-<p>メンバーの1人がレビューしてマージします（手順 18 と同じ）。チーム全員が約束を読んだ、という確認にもなります。</p>
+<p><code>HEAD</code> は「今いるブランチ」のことです（長いブランチ名を打たずにすみます）。メンバーの1人がレビューしてマージします（手順 18 と同じ）。全員が約束を読んだ、という確認にもなります。</p>
 </section>
 
 <!-- 31 -->
 <section class="step" id="s31">
-<h2><span class="no">31</span>要件定義をする（何を作るかを決める）</h2>
-<p class="goal">作り始める前に「だれの、何の困りごとを、どうなれば解決とするか」をチームで決めて、文章にする。</p>
-<p><b>要件定義</b>とは、作るものの「中身の約束」を決めることです。これを飛ばして作り始めると、途中で「そんなつもりじゃなかった」が起きます。次の順番で決めます。</p>
+<h2><span class="no">31</span>コーディングエージェントを選ぶ</h2>
+<p class="goal">チャットの AI とコーディングエージェントのちがいを知り、自分が使うものを決める。</p>
+<p>ふだんブラウザで使う ChatGPT や Gemini は「答えを文章で返す」AI です。<b>コーディングエージェント</b>は、ターミナルの中で動き、<b>あなたのパソコンのファイルを読んで、書きかえて、コマンドも実行する</b> AI です。「この Issue を実装して」と頼むと、ファイルを開いて、コードを書いて、動作を確かめるところまで自分で進めます。</p>
+<figure class="fig">
+<svg viewBox="0 0 720 180" role="img" aria-label="人が頼み、エージェントがリポジトリのファイルを読み書きし、人が差分を確かめて PR を出す流れ">
+  <defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker>
+  <marker id="g1c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b7a84"/></marker></defs>
+  <rect class="boxs" x="10" y="56" width="140" height="64" rx="8"/><text x="80" y="84" text-anchor="middle" class="b">あなた</text><text x="80" y="104" text-anchor="middle" class="small">頼む・確かめる</text>
+  <rect class="boxs-ac" x="230" y="56" width="200" height="64" rx="8"/><text x="330" y="84" text-anchor="middle" class="b">コーディングエージェント</text><text x="330" y="104" text-anchor="middle" class="small">ターミナルの中で動く AI</text>
+  <rect class="boxs" x="510" y="56" width="200" height="64" rx="8"/><text x="610" y="84" text-anchor="middle" class="b">リポジトリのフォルダ</text><text x="610" y="104" text-anchor="middle" class="small">ファイル・コマンド</text>
+  <path class="ln" d="M150 76 H226" marker-end="url(#g1)"/><text x="188" y="66" text-anchor="middle" class="small">頼む</text>
+  <path class="ln-ac" d="M430 80 H506" marker-end="url(#g1c)"/><text x="468" y="70" text-anchor="middle" class="small">読む・書く・実行</text>
+  <path class="ln dash" d="M610 120 V150 H80 V124" marker-end="url(#g1)"/><text x="345" y="170" text-anchor="middle" class="small">git diff で変わったところを人が確かめてから、コミット・PR</text>
+</svg>
+</figure>
+<p>この章では、次の3つのどれかを使います。チームの中で別々のものを使ってもかまいません（手順 34 の説明書は3つとも読めます）。</p>
+<div class="tbl"><table>
+<tr><th></th><th>Gemini（Google）</th><th>ChatGPT（OpenAI）</th><th>Claude（Anthropic）</th></tr>
+<tr><td>エージェントの名前</td><td><b>Antigravity CLI</b>（コマンド名 <code>agy</code>）</td><td><b>Codex CLI</b>（<code>codex</code>）</td><td><b>Claude Code</b>（<code>claude</code>）</td></tr>
+<tr><td>使うアカウント</td><td>個人の Google アカウント</td><td>ChatGPT のアカウント</td><td>Claude のアカウント</td></tr>
+<tr><td>無料で使える？</td><td><b>使える</b>（週ごとに回復する一定の量まで）</td><td><b>使える</b>（Free プランでも使える。使える量はプランで変わる）</td><td><b>使えない</b>（Pro 以上の有料プランが必要）</td></tr>
+<tr><td>お金をかけるなら</td><td>大学生は Google AI Plus が12か月無料（手順 32）</td><td>Go・Plus などの有料プラン</td><td>Pro などの有料プラン</td></tr>
+</table></div>
+<div class="box ok"><span class="t">どれにする？</span>
+<ul>
+  <li><b>お金をかけない</b>：すでに持っているアカウントで使える <b>Antigravity CLI</b>（Google）か <b>Codex CLI</b>（ChatGPT）を選びます。どちらも無料で使えます。</li>
+  <li><b>これからお金をかけるなら</b>：大学生は、まず手順 32 の <b>Google AI Plus の学生向け12か月無料</b>を申し込みます。</li>
+  <li><b>すでに Claude の有料プランを使っている</b>：Claude Code を使えます。</li>
+</ul></div>
+<div class="box warn"><span class="t">無料の範囲には上限がある</span><p>無料で使える量には上限があり、使い切ると時間がたつまで止まります。1回の頼みごとを小さくして、むだに使わないようにしましょう（手順 33 の使い方）。料金や上限は変わることがあるので、最新の内容は各サービスの公式ページで確かめてください。</p></div>
+</section>
+
+<!-- 32 -->
+<section class="step" id="s32">
+<h2><span class="no">32</span>（課金する人だけ）Gemini の学生向けプランを申し込む</h2>
+<p class="goal">大学生向けの「Google AI Plus 12か月無料」を申し込む。お金をかけない人は、この手順を飛ばして手順 33 へ。</p>
+<h3>申し込める人（Google の案内より）</h3>
+<ul>
+  <li>大学などの<b>高等教育機関</b>に在籍している、<b>18歳以上</b>の学生（高校生は対象外）。</li>
+  <li><b>個人の Google アカウント</b>（<code>@gmail.com</code>）を持っている。大学から配られた Google アカウントでは申し込めません。</li>
+  <li>申し込むときに<b>支払い方法（クレジットカードなど）を登録</b>できる。無料の間はお金はかかりません。</li>
+</ul>
+<p>この学生向け特典は <b>2026年12月31日までの申し込み</b>が対象と発表されています。申し込む前に、申し込み画面で条件と期限を確かめてください。</p>
+<h3>申し込みの手順</h3>
+<ol>
+  <li>ブラウザで、<b>個人の Google アカウント</b>にログインします。</li>
+  <li><a href="https://one.google.com/ai-student" target="_blank" rel="noopener">https://one.google.com/ai-student</a> を開きます。</li>
+  <li>学生向けの特典の中から <span class="ui">Google AI Plus（12か月無料）</span> を選びます。</li>
+  <li><b>SheerID</b>（シーアイディー、学生かどうかを確かめる外部のサービス）の画面になるので、大学名などを入れて在学を証明します。大学のメールアドレスでの確認や、学生証などの書類の提出を求められたら、案内に従います。</li>
+  <li>支払い方法を登録して、申し込みを完了します。</li>
+  <li><a href="https://gemini.google.com/" target="_blank" rel="noopener">https://gemini.google.com/</a> を開き、プランが変わっていることを確かめます。</li>
+</ol>
+<div class="box warn"><span class="t">12か月たつと自動で有料になる</span><p>無料期間が終わると、そのまま <b>Google AI Plus（月額 725円）</b>の有料プランに切り替わります。続けないなら、終わる前に Google One（<a href="https://one.google.com/" target="_blank" rel="noopener">one.google.com</a>）の設定から解約してください。スマホのカレンダーに「解約するか決める日」を入れておくと安心です。</p></div>
+<div class="box tip"><span class="t">AI Plus で増えるもの</span><p>AI Plus で大きく増えるのは、ブラウザやスマホの <b>Gemini アプリ</b>（チャット）で使える量や機能、それに Google ドライブなどの保存容量です。コーディングエージェント（Antigravity）で使える量は、Google の説明では無料の人と同じ「週ごとに回復する一定の量」です。エージェントの量をもっと増やしたいときは、学生割引のある Google AI Pro という上のプランがあります。</p></div>
+</section>
+
+<!-- 33 -->
+<section class="step" id="s33">
+<h2><span class="no">33</span>エージェントを入れて、使い方を知る</h2>
+<p class="goal">選んだエージェントをインストールしてログインし、安全な使い方を身につける。</p>
+<h3>① インストールする（使うものを1つ）</h3>
+<p>基礎の章と同じ winget で入れます。<b>使うものの行だけ</b>を打ちます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell（Gemini：Antigravity CLI）</div><pre><code>winget install --id Google.AntigravityCLI -e --accept-source-agreements --accept-package-agreements</code></pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell（ChatGPT：Codex CLI）</div><pre><code>winget install --id OpenAI.Codex -e --accept-source-agreements --accept-package-agreements</code></pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell（Claude：Claude Code）</div><pre><code>winget install --id Anthropic.ClaudeCode -e --accept-source-agreements --accept-package-agreements</code></pre></div>
+<p>入れ終わったら、VS Code のウィンドウをすべて閉じて開き直します（基礎の手順 05 と同じ理由）。</p>
+<h3>② チームのリポジトリのフォルダで起動して、ログインする</h3>
+<p>エージェントは「起動したフォルダ」を作業場所にします。必ず <code>team-app</code> の中で起動します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>cd $HOME\github\team-app</code></pre></div>
+<p>続けて、自分が使うものの<b>1つだけ</b>を打ちます。</p>
+<div class="tbl"><table>
+<tr><th>使うもの</th><th>起動のコマンド</th></tr>
+<tr><td>Gemini（Antigravity CLI）</td><td><code>agy</code></td></tr>
+<tr><td>ChatGPT（Codex CLI）</td><td><code>codex</code></td></tr>
+<tr><td>Claude（Claude Code）</td><td><code>claude</code></td></tr>
+</table></div>
+<p>最初の1回はログインを求められます。案内にしたがって選ぶとブラウザが開くので、手順 31 で決めたアカウントでログインして許可します。</p>
+<ul>
+  <li><b>agy</b>：ログインの方法は <span class="ui">Google OAuth</span>（個人の Google アカウント）を選びます。</li>
+  <li><b>codex</b>：<span class="ui">Sign in with ChatGPT</span> を選びます。</li>
+  <li><b>claude</b>：Claude のアカウント（有料プラン）でログインします。</li>
+</ul>
+<p>「このフォルダを信頼しますか」と聞かれたら、自分のチームのリポジトリであることを確かめてから許可します。</p>
+<h3>③ はじめての頼みごと：まずは読ませるだけ</h3>
+<p>起動した画面の入力欄に、ふつうの日本語で書いて <kbd>Enter</kbd> を押します。最初は<b>ファイルを変えない</b>頼みごとで、様子を見ます。</p>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>このリポジトリにあるファイルを読んで、何が書いてあるか3行で説明してください。
+ファイルは変更しないでください。</pre></div>
+<h3>④ 安全に使うための4つの決まり</h3>
+<ol>
+  <li><b>許可を求められたら、内容を読んでから答える</b>。エージェントはファイルを書きかえる前やコマンドを実行する前に「実行していいですか？」と聞いてきます。何をしようとしているか分からないときは許可せず、「何をするつもりか説明して」と聞き返します。「全部自動で許可する」設定（auto モードなど）は、慣れるまで使いません。</li>
+  <li><b>頼みごとは小さく</b>。「アプリを全部作って」ではなく「Issue #3 の機能だけ」。小さいほど正確で、無料の上限も長持ちします。</li>
+  <li><b>終わったら必ず差分を見る</b>。エージェントの画面とは別に、VS Code のターミナルをもう1つ開いて <code>git status</code> と <code>git diff</code> で確かめます（ターミナルの右上の <span class="ui">＋</span> で増やせます）。</li>
+  <li><b>main への push とマージは人間がする</b>。エージェントにはブランチの上で作業させ、PR を出す前に人間が確認します。</li>
+</ol>
+<div class="box tip"><span class="t">止めたいとき・終わるとき</span><p>作業を途中で止めたいときや終わるときの操作は、エージェントの画面の下の方に案内が出ています（例：「esc to interrupt」＝ Esc キーで中断）。分からなくなったら、ターミナルのウィンドウ（タブ）を閉じれば止まります。</p></div>
+</section>
+
+<!-- 34 -->
+<section class="step" id="s34">
+<h2><span class="no">34</span>エージェントへの説明書（AGENTS.md）を置く</h2>
+<p class="goal">どのエージェントでも、毎回プロジェクトのことを知った状態で作業を始められるようにする。</p>
+<p>エージェントは起動するたびに、プロジェクトのことを何も知らない状態から始まります。そこで、リポジトリのいちばん上に <b><code>AGENTS.md</code></b> という説明書を置きます。<b>Antigravity CLI・Codex CLI・Claude Code の3つとも、起動したときにこのファイルを自動で読みます</b>。チームのメンバーがちがうエージェントを使っていても、同じ約束を守らせられます。</p>
+<div class="file"><div class="cmd-h">AGENTS.md（最初の版の例）</div><pre># このリポジトリについて（AI エージェント向け）
+
+## 何を作っているか
+部活の備品の貸し出しを記録する Web アプリ。
+要件は docs/requirements.md に書いてある（手順 35 で作る）。
+
+## 守ること
+- main ブランチに直接コミット・push しない。作業はブランチの上で行う
+- 頼まれた Issue の範囲だけを変更する。関係ないファイルは変えない
+- 新しいライブラリを足す前に、必ず人間に相談する
+- パスワード、APIキー、個人情報をファイルに書かない
+- 作業が終わったら、変更したファイルと内容を短くまとめて報告する
+- 説明は、プログラミングを始めたばかりの人にも分かる日本語で書く</pre></div>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main
+git pull
+git switch -c add-agents-md
+<span class="c"># AGENTS.md を作って保存してから ↓</span>
+git add AGENTS.md
+git commit -m "エージェントへの説明書を追加"
+git push -u origin HEAD
+gh pr create --base main --title "AGENTS.md を追加" --body "AI エージェント向けの説明書を追加しました。"</code></pre></div>
+<p>この説明書は、作業が進むたびに育てていきます。手順 36〜39 で「使う言語」「ファイルの構成」が決まったら、その都度ここにも書き足します。</p>
+<div class="box tip"><span class="t">Claude Code の人へ</span><p>Claude Code は、<code>CLAUDE.md</code> というファイルがあるとそちらを優先し、<code>AGENTS.md</code> を読まなくなります。Claude Code 専用の設定を書きたくて <code>CLAUDE.md</code> を作るときは、その1行目に <code>@AGENTS.md</code> と書いておくと、両方が読まれます。</p></div>
+</section>
+
+<!-- 35 -->
+<section class="step" id="s35">
+<h2><span class="no">35</span>要件定義をする（AI に手伝ってもらう）</h2>
+<p class="goal">「だれの、何の困りごとを、どうなれば解決とするか」をチームで決めて文章にし、やることを Issue に分ける。</p>
+<p><b>要件定義</b>とは、作るものの「中身の約束」を決めることです。エージェントに頼む前にこれがないと、AI はそれらしいものを勝手に作り、「そんなつもりじゃなかった」が起きます。<b>要件がはっきりしているほど、AI はうまく作れます。</b></p>
+<h3>① 決めること</h3>
 <ol>
   <li><b>目的</b>：だれの、どんな困りごとを解決するか（1〜2文）。</li>
   <li><b>使う人</b>：だれが、どんな場面で使うか。</li>
   <li><b>機能要件</b>：アプリが「できること」。優先順位をつける（下の表）。</li>
   <li><b>非機能要件</b>：できることの「質」。速さ、使える端末、安全、費用など。</li>
-  <li><b>完了条件（受け入れ基準）</b>：各機能が「できた」と言える、だれが見ても判断できる条件。</li>
+  <li><b>完了条件</b>：各機能が「できた」と言える、だれが見ても判断できる条件。</li>
   <li><b>今回やらないこと</b>：決めておかないと、どんどんふくらむ。</li>
 </ol>
 <div class="tbl"><table>
@@ -110,7 +242,18 @@ gh pr create --base main --title "作業の約束を追加" --body "チームの
 <tr><td>Could（余裕があれば）</td><td>なくても困らない。時間が余ったら。</td></tr>
 <tr><td>Won't（今回はやらない）</td><td>はっきり「やらない」と決めたもの。</td></tr>
 </table></div>
-<p>決めたことは <code>docs/requirements.md</code> というファイルに書いて、リポジトリで管理します。こうすると、要件の変更も PR で話し合えます。</p>
+<h3>② AI に「聞き役」をしてもらう</h3>
+<p>白紙から書くのは大変なので、エージェントに質問してもらいながら下書きを作ります。<b>決めるのは人間、AI は質問と清書の係</b>です。チームで画面を囲んで答えていくと、話し合いも進みます。</p>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>部活の備品の貸し出しを記録するアプリを作りたいです。
+要件定義をしたいので、私たちに質問をしてください。
+- 質問は1回に3つまでにして、答えを聞いてから次の質問をしてください
+- 目的、使う人、機能（Must/Should/Could/Won't）、非機能要件、完了条件、
+  今回やらないこと、がそろうまで質問を続けてください
+- まだファイルは作らないでください</pre></div>
+<p>質問が終わったら、清書を頼みます。</p>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>ここまでの答えをもとに、docs/requirements.md を作ってください。
+私たちが答えていないことは勝手に決めず、「未定」と書いてください。</pre></div>
+<p>できあがった <code>docs/requirements.md</code> を<b>チーム全員で読み</b>、ちがうところは直してから、ブランチ・コミット・PR で main に入れます。仕上がりの例です。</p>
 <div class="file"><div class="cmd-h">docs/requirements.md（例）</div><pre># 要件定義：備品の貸し出し記録
 
 ## 目的
@@ -138,40 +281,137 @@ gh pr create --base main --title "作業の約束を追加" --body "チームの
 
 ## 今回やらないこと
 - ログイン、備品の写真、通知</pre></div>
-<p>要件が決まったら、<b>Must の機能を1つずつ Issue にします</b>（手順 28 のやり方）。完了条件は Issue の本文にそのまま写します。</p>
-<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh issue create --title "返却を記録する" --body "完了条件：一覧の「返却」ボタンを押すと、その記録が一覧から消える。要件：docs/requirements.md" --label enhancement</code></pre></div>
+<h3>③ やることを Issue に分ける</h3>
+<p><b>Issue（イシュー）</b>は、GitHub のリポジトリについた「やることカード」です。番号がつき、担当者を決めたり、PR とつなげたりできます。要件の機能を1つずつ Issue にします。これもエージェントに頼めます（エージェントが <code>gh</code> コマンドを使います）。</p>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>docs/requirements.md の Must の機能を、1つの機能につき1つの GitHub の Issue にしたいです。
+まず Issue の題名と本文（完了条件を入れる）の案を見せてください。
+私が OK と言ってから、gh issue create で作ってください。</pre></div>
+<p>自分で作るときは、こう打ちます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>gh issue create --title "返却を記録する" --body "完了条件：一覧の「返却」ボタンを押すと、その記録が一覧から消える。要件：docs/requirements.md" --label enhancement
+gh issue list</code></pre></div>
+<p>担当を決めるときは <code>gh issue edit 番号 --add-assignee "@me"</code>（PowerShell では <code>"@me"</code> を必ず引用符で囲む）。PR の説明に <code>Closes #番号</code> と書いておくと、マージしたときにその Issue が自動で閉じます。</p>
+<div class="box warn"><span class="t">AI の案をそのまま信じない</span><p>AI は、聞いていないことを「それらしく」埋めることがあります。要件や Issue の案は、必ず人間が読んで「本当にそう決めたか」を確かめてから使います。</p></div>
 </section>
 
-<!-- 32 -->
-<section class="step" id="s32">
-<h2><span class="no">32</span>使うプログラム言語と道具を決める</h2>
+<!-- 36 -->
+<section class="step" id="s36">
+<h2><span class="no">36</span>使うプログラム言語を決める</h2>
 <p class="goal">「何で作るか」を理由つきで決め、記録に残す。</p>
-<p>言語は「好き」だけでなく、次の順番で考えると決めやすくなります。</p>
+<p>AI はどの言語でもそれなりに書けますが、<b>あとでその中身を読んで確かめるのは人間</b>です。次の順番で考えます。</p>
 <div class="tbl"><table>
 <tr><th>考えること</th><th>例</th></tr>
 <tr><td>① どこで動かすか</td><td>ブラウザの画面なら HTML・CSS・JavaScript が基本（ほかの選択肢はほぼない）。サーバー側なら JavaScript（Node.js）、Python、Go など選べる。</td></tr>
 <tr><td>② どこに公開するか</td><td>GitHub Pages は HTML・CSS・JavaScript などの静的ファイルだけ。サーバーのプログラムを動かすなら、それができる別のサービスが必要。</td></tr>
-<tr><td>③ チームの経験</td><td>全員が少しでも読める言語のほうが、レビューし合える。</td></tr>
-<tr><td>④ 情報の多さ</td><td>使う人が多い言語・道具ほど、調べたときに答えが見つかりやすい。AI も正確に手伝いやすい。</td></tr>
+<tr><td>③ チームが読めるか</td><td>AI が書いたコードを、全員が少しでも読めてレビューできる言語にする。</td></tr>
+<tr><td>④ 情報の多さ</td><td>使う人が多い言語ほど、調べたときに答えが見つかりやすく、AI も正確に書きやすい。</td></tr>
 <tr><td>⑤ 続けやすさ</td><td>無料で使えるか、インストールが楽か。</td></tr>
 </table></div>
-<p>例のアプリなら「スマホのブラウザで使う」「まずは Pages で無料公開」なので、<b>HTML・CSS・JavaScript</b> に決まります。最初はフレームワーク（React など）を使わず、素の JavaScript で始めるとチーム全員が読めます。</p>
-<p>決めたことは、理由と一緒に README に書いておきます。あとから入った人や AI が、なぜそうなっているかを理解できます。</p>
-<div class="file"><div class="cmd-h">README.md に足す例</div><pre>## 技術の決定
-- 画面：HTML / CSS / JavaScript（フレームワークなし）
+<p>迷ったら、エージェントに候補を出してもらい、人間が決めます。</p>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>docs/requirements.md を読んで、このアプリを作るのに向いているプログラム言語の候補を
+2〜3個、表にしてください。
+「どこで動くか」「無料で公開できるか」「初心者が読みやすいか」の観点で比べて、
+最後におすすめを1つ、理由と一緒に書いてください。ファイルは変更しないでください。</pre></div>
+<p>例のアプリなら「スマホのブラウザで使う」「まずは無料で公開」なので、<b>HTML・CSS・JavaScript</b> に決まります。決めたことは、理由と一緒に README と AGENTS.md に書きます。</p>
+<div class="file"><div class="cmd-h">README.md と AGENTS.md に足す例</div><pre>## 技術の決定
+- 画面：HTML / CSS / JavaScript
   - 理由：スマホのブラウザで動けばよく、全員が読めるため
-- 公開：GitHub Pages
-  - 理由：無料で、push するだけで更新されるため
-- 自動チェック：GitHub Actions で node --test
 - 書き方の決まり：字下げはスペース2つ、関数名は英語の動詞から（loadLoans など）</pre></div>
-<div class="box warn"><span class="t">private のままでは Pages で公開できない</span><p>無料プランでは、private リポジトリから Pages は使えません。公開したくなったら「リポジトリを public にする」「公開用の public リポジトリを別に作る」「有料プランにする」のどれかを選びます。public にする前に、秘密の情報が入っていないか必ず確かめます（手順 24）。</p></div>
 </section>
 
-<!-- 33 -->
-<section class="step" id="s33">
-<h2><span class="no">33</span>プログラムを役割ごとのファイルに分ける（モジュール化）</h2>
-<p class="goal">1つの大きなファイルではなく、役割ごとの小さなファイルに分けて、分担しやすく・こわれにくくする。</p>
-<p>全部を1つの <code>script.js</code> に書くと、全員が同じファイルを編集することになり、コンフリクトが起きやすくなります。どこを直せば何が変わるかも分かりにくくなります。そこで<b>役割（係）ごとにファイルを分けます</b>。これを<b>モジュール化</b>と言います。</p>
+<!-- 37 -->
+<section class="step" id="s37">
+<h2><span class="no">37</span>開発環境・ライブラリ・フレームワークを知る</h2>
+<p class="goal">プログラムを動かすための「環境」と、人が作った部品（ライブラリ・フレームワーク）の使い方の考え方を知る。</p>
+<h3>開発環境とは</h3>
+<p>プログラムを書いて動かすための道具一式のことです。ここまでで、すでにかなりそろっています。</p>
+<div class="tbl"><table>
+<tr><th>道具</th><th>役目</th><th>状態</th></tr>
+<tr><td>VS Code</td><td>コードを読み書きする</td><td>入れた（手順 03）</td></tr>
+<tr><td>Git ／ GitHub CLI</td><td>記録して共有する</td><td>入れた（手順 03）</td></tr>
+<tr><td>ブラウザ</td><td>HTML・CSS・JavaScript を動かす</td><td>最初から入っている</td></tr>
+<tr><td>コーディングエージェント</td><td>コードを書く手伝い</td><td>入れた（手順 33）</td></tr>
+<tr><td>Node.js（ノード）</td><td>ブラウザの外で JavaScript を動かす。ライブラリを入れる <code>npm</code> も一緒に入る</td><td>ライブラリやテストを使うときに入れる（下）</td></tr>
+</table></div>
+<h3>ライブラリとフレームワーク</h3>
+<p>よく使う機能は、世界のだれかがすでに作って公開しています。それを借りて使うと、自分で書く量が減ります。</p>
+<div class="tbl"><table>
+<tr><th></th><th>ライブラリ</th><th>フレームワーク</th></tr>
+<tr><td>たとえると</td><td>道具箱の中の道具。<b>自分が</b>必要なときに呼んで使う</td><td>家の骨組み。<b>骨組みの決まりに合わせて</b>自分のコードをはめこむ</td></tr>
+<tr><td>例</td><td>日付の計算、グラフを描く、など1つの機能</td><td>React、Vue、Next.js など、アプリ全体の作り方を決めるもの</td></tr>
+<tr><td>よいところ</td><td>必要な分だけ足せる</td><td>大きなアプリを、決まった形で整理して作れる</td></tr>
+<tr><td>気をつけること</td><td>増やしすぎると管理が大変</td><td>覚えることが多い。小さいアプリには大げさ</td></tr>
+</table></div>
+<p>この章の例のアプリは小さいので、<b>フレームワークは使わず</b>、HTML・CSS・JavaScript だけで作ります（AI に頼むとフレームワークを使おうとすることがあるので、AGENTS.md の「新しいライブラリを足す前に相談」が効いてきます）。</p>
+<h3>ライブラリを使うときの基本</h3>
+<p>JavaScript のライブラリは、<b>npm</b>（Node.js についてくる道具）で入れるのが基本です。使いたくなったときのために、Node.js を入れておきます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements</code></pre></div>
+<p>VS Code を開き直してから、入ったか確かめます。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>node --version
+npm --version</code></pre></div>
+<div class="tbl"><table>
+<tr><th>出てくるもの</th><th>意味</th><th>Git に入れる？</th></tr>
+<tr><td><code>package.json</code></td><td>このプロジェクトが使うライブラリの一覧（名前とバージョン）</td><td>入れる</td></tr>
+<tr><td><code>package-lock.json</code></td><td>実際に入ったバージョンの細かい記録。全員が同じものを使うため</td><td>入れる</td></tr>
+<tr><td><code>node_modules/</code></td><td>ライブラリ本体。とても大きい</td><td><b>入れない</b>（<code>npm install</code> でいつでも作り直せる）</td></tr>
+</table></div>
+<p>Git に入れないものは <code>.gitignore</code> というファイルに書いておきます。</p>
+<div class="file"><div class="cmd-h">.gitignore（例）</div><pre># ライブラリ本体（npm install で作り直せる）
+node_modules/
+# 秘密の設定ファイル（手順 40）
+.env</pre></div>
+<div class="box warn"><span class="t">AI がすすめたライブラリは確かめてから</span><p>AI は、存在しないライブラリの名前や、古い使い方を出すことがあります。足す前に、公式のページがあるか、最近も更新されているか、だれでも使ってよいもの（ライセンス）かを確かめます。</p></div>
+</section>
+
+<!-- 38 -->
+<section class="step" id="s38">
+<h2><span class="no">38</span>フロントエンド（画面）をエージェントと作る</h2>
+<p class="goal">HTML・CSS・JavaScript の役割を知り、エージェントに最初の画面を作ってもらって、人間が確かめる。</p>
+<h3>フロントエンドの3つの言語</h3>
+<p><b>フロントエンド</b>は、人が見て操作する画面の部分です。ブラウザの中で、3つの言語が役割を分けて動きます。</p>
+<div class="tbl"><table>
+<tr><th>言語</th><th>役割</th><th>例のアプリでは</th></tr>
+<tr><td>HTML</td><td><b>中身と骨組み</b>。見出し、入力欄、ボタン、一覧など</td><td>「備品の名前」「借りる人」の入力欄と「記録する」ボタン</td></tr>
+<tr><td>CSS</td><td><b>見た目</b>。色、大きさ、並べ方、スマホでの表示</td><td>ボタンの色、スマホでも押しやすい大きさ</td></tr>
+<tr><td>JavaScript</td><td><b>動き</b>。ボタンが押されたら何をするか、表示を書きかえる</td><td>押されたら記録を保存して、一覧に1行足す</td></tr>
+</table></div>
+<p>JavaScript は「ボタンが押された」「入力された」などの<b>できごと（イベント）</b>を待ち、起きたら画面の部品を書きかえます。これがフロントエンドの基本の形です。</p>
+<h3>エージェントに作ってもらう</h3>
+<p>手順 35 で作った「貸し出しを記録する」の Issue を使います。まずブランチを作ってから、エージェントを起動します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git switch main
+git pull
+git switch -c <i class=ph>番号</i>-add-loan-form</code></pre></div>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>Issue #<i class=ph>番号</i> を gh issue view で読んで、実装してください。
+- docs/requirements.md と AGENTS.md に従ってください
+- まずは index.html 1つのファイルに、HTML・CSS・JavaScript をまとめて書いてください
+- 記録はブラウザの localStorage に保存してください（ページを再読み込みしても消えないように）
+- フレームワークやライブラリは使わないでください
+- 書く前に、どんな作りにするか短く説明して、私の OK を待ってください</pre></div>
+<p>「書く前に説明して、OK を待って」と頼むのがコツです。方向がずれていたら、書かれる前に直せます。</p>
+<h3>人間が確かめる</h3>
+<ol>
+  <li>VS Code で <code>index.html</code> を開き、エディターの右上に出るプレビューのボタン（<span class="ui">Show Preview</span>、手順 04 で入れた Live Preview）を押して、実際に操作します。Issue の<b>完了条件どおりに動くか</b>を確かめます。</li>
+  <li>スマホの幅でも見ます（ブラウザで開いて <kbd>F12</kbd> → 画面の左上のスマホのアイコン）。</li>
+  <li>別のターミナルで <code>git diff</code> を見て、頼んでいないファイルが変わっていないか確かめます。</li>
+  <li>分からない部分は、エージェントに「この部分は何をしているか、初心者向けに説明して」と聞きます。説明できるようになってから次へ。</li>
+</ol>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git add index.html
+git commit -m "貸し出しの記録と一覧の画面を作成"
+git push -u origin HEAD
+gh pr create --base main --title "貸し出しの記録と一覧" --body "Closes #<i class=ph>番号</i>"</code></pre></div>
+<p>ほかのメンバーがレビューしてマージします。レビューする人も、自分のパソコンで <code>gh pr checkout <i class=ph>番号</i></code> を打てばその PR のブランチに切り替わるので、実際に動かして確かめられます。</p>
+<div class="box warn"><span class="t">PR の番号と Issue の番号はちがう</span><p>Issue と PR は同じ通し番号を使います。<code>Closes #番号</code> に書くのは <b>Issue の番号</b>、<code>gh pr checkout</code> や <code>gh pr merge</code> に使うのは <b>PR の番号</b>です。</p></div>
+</section>
+
+<!-- 39 -->
+<section class="step" id="s39">
+<h2><span class="no">39</span>プログラムを役割ごとのファイルに分ける（モジュール化）</h2>
+<p class="goal">1つのファイルに全部入っている状態から、役割ごとの小さなファイルに分けて、分担しやすく・こわれにくくする。</p>
+<p>機能が増えると、<code>index.html</code> 1つに全部が入った状態では困ることが出てきます。</p>
+<ul>
+  <li>全員が同じファイルを編集するので、<b>コンフリクトが起きやすい</b>。</li>
+  <li>どこを直せば何が変わるのか分かりにくく、<b>AI に頼むときも毎回大きなファイルを全部読ませる</b>ことになる。</li>
+</ul>
+<p>そこで<b>役割（係）ごとにファイルを分けます</b>。これを<b>モジュール化</b>と言います。</p>
 <figure class="fig">
 <svg viewBox="0 0 720 220" role="img" aria-label="main.js が storage.js と render.js を import して使う構成図">
   <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker></defs>
@@ -183,10 +423,19 @@ gh pr create --base main --title "作業の約束を追加" --body "チームの
   <path class="ln" d="M420 100 L506 56" marker-end="url(#m1)"/><path class="ln" d="M420 120 L506 164" marker-end="url(#m1)"/>
   <text x="440" y="66" class="small mono">import</text><text x="440" y="164" class="small mono">import</text>
 </svg>
-<figcaption>main.js は係を呼ぶだけ。保存のしかたを変えたいときは storage.js だけを直せばよい。</figcaption>
+<figcaption>main.js は係を呼ぶだけ。保存のしかたを変えたいときは storage.js だけを直せばよい（手順 40 で効いてくる）。</figcaption>
 </figure>
-<p>見本アプリは実際にこう分かれています。<code>export</code> をつけた関数は、ほかのファイルから <code>import</code> で使えます。</p>
-<div class="file"><div class="cmd-h">js/storage.js（保存・読み出しの係）</div><pre>const KEY = 'kashidashi-loans';
+<h3>エージェントに分けてもらう</h3>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例</div><pre>index.html の JavaScript を、役割ごとのファイルに分けてください。動きは変えないでください。
+- js/storage.js：記録の保存と読み出しだけ
+- js/render.js：一覧を画面に表示するだけ
+- js/main.js：起動して、ボタンの操作と各ファイルをつなぐ
+- export と import でつなぎ、index.html からは
+  &lt;script type="module" src="js/main.js"&gt;&lt;/script&gt; で main.js だけを読みこむ
+- CSS は css/style.css に分ける
+終わったら、AGENTS.md の「構成」に各ファイルの役割を書き足してください。</pre></div>
+<p>分けたあとも、<b>前と同じように動くか</b>を Live Preview で確かめます。分け方の正解の例が、見本アプリです（<a href="examples/kashidashi/" target="_blank" rel="noopener">見本を開く</a>）。<code>export</code> をつけた関数は、ほかのファイルから <code>import</code> で使えます。</p>
+<div class="file"><div class="cmd-h">js/storage.js（見本より：保存・読み出しの係）</div><pre>const KEY = 'kashidashi-loans';
 
 export function loadLoans() {
   return JSON.parse(localStorage.getItem(KEY) ?? '[]');
@@ -195,15 +444,7 @@ export function loadLoans() {
 export function saveLoans(loans) {
   localStorage.setItem(KEY, JSON.stringify(loans));
 }</pre></div>
-<div class="file"><div class="cmd-h">js/render.js（画面に表示する係）</div><pre>export function renderLoans(listEl, loans) {
-  listEl.innerHTML = '';
-  for (const loan of loans) {
-    const li = document.createElement('li');
-    li.textContent = `${loan.item}（${loan.person}）`;
-    listEl.append(li);
-  }
-}</pre></div>
-<div class="file"><div class="cmd-h">js/main.js（起動・つなぎ役）</div><pre>import { loadLoans, saveLoans } from './storage.js';
+<div class="file"><div class="cmd-h">js/main.js（見本より：起動・つなぎ役）</div><pre>import { loadLoans, saveLoans } from './storage.js';
 import { renderLoans } from './render.js';
 
 const form = document.querySelector('#loan-form');
@@ -225,67 +466,21 @@ form.addEventListener('submit', (event) =&gt; {
   renderLoans(list, loans);
   form.reset();
 });</pre></div>
-<p>HTML からは、つなぎ役の <code>main.js</code> だけを <code>type="module"</code> つきで読みこみます。</p>
-<div class="file"><div class="cmd-h">index.html の最後の方</div><pre>&lt;script type="module" src="js/main.js"&gt;&lt;/script&gt;</pre></div>
-<div class="box warn"><span class="t">モジュールはファイルをダブルクリックでは動かない</span><p><code>type="module"</code> の JavaScript は、HTML ファイルをダブルクリックして開く（アドレスが <code>file:///</code> で始まる）と、安全のための制限で動きません。VS Code で <code>index.html</code> を開き、右上の <span class="ui">プレビューの表示</span>（Live Preview、手順 04 で入れたもの）を押すか、Pages に公開して確認します。</p></div>
+<div class="box warn"><span class="t">モジュールはファイルをダブルクリックでは動かない</span><p><code>type="module"</code> の JavaScript は、HTML ファイルをダブルクリックして開く（アドレスが <code>file:///</code> で始まる）と、安全のための制限で動きません。Live Preview か、Pages に公開して確認します。</p></div>
 <h3>分け方のコツ</h3>
 <ul>
   <li><b>1つのファイルに1つの役目</b>。「このファイルは何の係？」に1文で答えられるように。</li>
   <li><b>係どうしは、決めた関数（export）だけでやりとりする</b>。ほかの係の中身を直接さわらない。</li>
-  <li><b>担当を決める</b>。「storage.js は Aさん、render.js は Bさん」と分ければ、同じ場所を同時に編集しにくくなり、コンフリクトが減ります。</li>
-  <li><b>テストしやすい</b>。発展の章の <code>price.js</code> のように、計算だけの係はテストを書きやすい。</li>
+  <li><b>担当を決める</b>。「storage.js は Aさん、render.js は Bさん」と分ければ、同じ場所を同時に編集しにくくなり、コンフリクトが減ります。AI に頼むときも「render.js だけを変えて」と範囲をしぼれます。</li>
 </ul>
-<div class="box tip"><span class="t">練習</span><p>見本アプリには、要件の Must にある「返却を記録する」がまだありません。手順 31 で作った Issue を使って、ブランチ → 実装 → PR → レビュー → マージの1周をチームで回してみましょう。返却ボタンの表示は <code>render.js</code>、記録の削除は <code>main.js</code> と <code>storage.js</code>、と係ごとに分担できます。</p></div>
+<div class="box tip"><span class="t">練習：チームで同時に進める</span><p>要件の Must の「返却を記録する」を、係ごとに分担してみましょう。返却ボタンの表示は <code>render.js</code> の担当、記録の削除は <code>storage.js</code> と <code>main.js</code> の担当。それぞれが自分のブランチでエージェントに頼み、PR を出し、レビューし合ってマージします。</p></div>
 </section>
 
-<!-- 34 -->
-<section class="step" id="s34">
-<h2><span class="no">34</span>AI エージェントと一緒に開発する</h2>
-<p class="goal">AI にプログラムを書いてもらうとき、チームの流れをこわさずに、安全に使う。</p>
-<p><b>AI エージェント</b>は、指示を受けてファイルを読み書きし、コマンドも実行できる AI です（例：Claude Code、GitHub Copilot など）。とても速く書いてくれますが、まちがえることもあります。<b>AI が書いたコードも、責任を持つのは人間</b>です。</p>
-<h3>① AI 用の説明書をリポジトリに置く</h3>
-<p>AI は毎回、プロジェクトのことを何も知らない状態から始まります。そこで、ルートに説明書を置いておきます。多くの道具が <code>AGENTS.md</code> を読みます（Claude Code は <code>CLAUDE.md</code> を読むので、<code>CLAUDE.md</code> に <code>@AGENTS.md</code> と1行書いておくと同じ内容を読ませられます）。</p>
-<div class="file"><div class="cmd-h">AGENTS.md（例）</div><pre># このリポジトリについて（AI エージェント向け）
-
-## 何を作っているか
-部活の備品の貸し出しを記録する Web アプリ。要件は docs/requirements.md。
-
-## 構成
-- index.html：画面
-- js/main.js：起動と、各係のつなぎ
-- js/storage.js：記録の保存と読み出し
-- js/render.js：画面への表示
-- test/：テスト（node --test で実行）
-
-## 守ること
-- main に直接コミット・push しない。Issue ごとにブランチを作る
-- 変更は頼まれた Issue の範囲だけにする
-- 変更したら node --test を実行して、全部通ることを確かめる
-- パスワードや APIキーをファイルに書かない
-- 終わったら、何をどう変えたかを短くまとめて報告する</pre></div>
-<h3>② 頼むときは Issue 単位で</h3>
-<p>Issue の番号と完了条件をそのまま渡すのが、いちばん伝わります。AI エージェントは <code>gh</code> コマンドで Issue を読むこともできます。</p>
-<div class="file"><div class="cmd-h">頼み方の例</div><pre>Issue #12 を読んで、ブランチ 12-add-return-button を作って実装してください。
-完了条件は Issue に書いてあります。AGENTS.md の約束を守ってください。
-終わったら、変更したファイルと内容の要約を見せてください。
-push と PR は、私が差分を確認してから行います。</pre></div>
-<h3>③ 必ず差分を見てから送る</h3>
-<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status
-git diff</code></pre></div>
-<ul>
-  <li>頼んでいないファイルが変わっていないか。</li>
-  <li>説明を聞いて、自分でも中身を説明できるか（できないものはマージしない）。</li>
-  <li>テストが通るか、Actions が ✓ か。</li>
-  <li>レビューは、AI に頼んだ人<b>以外</b>のメンバーがする。</li>
-</ul>
-<div class="box warn"><span class="t">AI に渡してはいけないもの</span><p>パスワード、APIキー、個人情報、ほかの人の非公開の情報。AI との会話の内容は、サービスによっては外部に送られます。学校やチームの決まりがあれば、それに従ってください。</p></div>
-</section>
-
-<!-- 35 -->
-<section class="step" id="s35">
-<h2><span class="no">35</span>データベースとバックエンドにさわる</h2>
+<!-- 40 -->
+<section class="step" id="s40">
+<h2><span class="no">40</span>データベースとバックエンドにさわる</h2>
 <p class="goal">「みんなでデータを共有する」には何が必要か、全体の形を知る。</p>
-<p>見本アプリの記録は、<b>そのブラウザの中（localStorage）だけ</b>に保存されています。Aさんのスマホで記録しても、部長のスマホには出ません。部員みんなで同じ記録を見るには、記録を<b>インターネット上の1か所</b>に置く必要があります。そこで登場するのが<b>バックエンド</b>と<b>データベース</b>です。</p>
+<p>今のアプリの記録は、<b>そのブラウザの中（localStorage）だけ</b>に保存されています。Aさんのスマホで記録しても、部長のスマホには出ません。部員みんなで同じ記録を見るには、記録を<b>インターネット上の1か所</b>に置く必要があります。そこで登場するのが<b>バックエンド</b>と<b>データベース</b>です。</p>
 <figure class="fig">
 <svg viewBox="0 0 720 210" role="img" aria-label="スマホのブラウザ（フロントエンド）がバックエンドの API を呼び、バックエンドがデータベースに読み書きする図">
   <defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#15191d"/></marker></defs>
@@ -303,7 +498,7 @@ git diff</code></pre></div>
 </figure>
 <div class="tbl"><table>
 <tr><th>部分</th><th>役目</th><th>例のアプリでは</th></tr>
-<tr><td>フロントエンド</td><td>人が見て操作する画面。ブラウザで動く。</td><td>index.html と js/ のファイル</td></tr>
+<tr><td>フロントエンド</td><td>人が見て操作する画面。ブラウザで動く。</td><td>手順 38〜39 で作ったもの</td></tr>
 <tr><td>バックエンド</td><td>サーバーで動くプログラム。だれが何をしてよいかを判断し、データベースとやりとりする。</td><td>「記録を保存して」「一覧をちょうだい」を受け付ける窓口（API）</td></tr>
 <tr><td>データベース</td><td>データを表の形で整理して保存し、探しやすくする。</td><td>貸し出しの記録の表</td></tr>
 </table></div>
@@ -329,73 +524,73 @@ UPDATE loans SET returned_at = '2026-12-09' WHERE id = 1;
 DELETE FROM loans WHERE id = 2;</pre></div>
 <p>この4つ（Create・Read・Update・Delete）をまとめて <b>CRUD（クラッド）</b>と呼びます。ほとんどのアプリは、この組み合わせでできています。</p>
 <h3>画面とバックエンドは「API」でつながる</h3>
-<p>画面の JavaScript は、バックエンドの決まった URL（API）にお願いを送り、JSON という形式で答えを受け取ります。たとえば一覧を取ってくるなら、こう書きます。</p>
+<p>画面の JavaScript は、バックエンドの決まった URL（API）にお願いを送り、JSON という形式で答えを受け取ります。手順 39 で係を分けておいたので、<b>変えるのは storage.js だけ</b>ですみます。</p>
 <div class="file"><div class="cmd-h">storage.js をバックエンドにつなぐと（考え方の例）</div><pre>export async function loadLoans() {
   const res = await fetch('https://（バックエンドのURL）/api/loans');
   return res.json();   // 例：[{ "item": "ボール", "person": "山田" }, ...]
 }</pre></div>
-<p>モジュール化しておいたおかげで、<b>変えるのは storage.js だけ</b>ですみます（ただし、ネットワークの通信は時間がかかるので <code>async</code>・<code>await</code> を使う形になり、呼び出す main.js も少し直します）。手順 33 で係を分けた意味が、ここで分かります。</p>
-<h3>どうやって用意する？</h3>
+<p>（ネットワークの通信は時間がかかるので <code>async</code>・<code>await</code> を使う形になり、呼び出す main.js も少し直します。）</p>
+<h3>どうやって用意する？ AI に相談してみる</h3>
 <div class="tbl"><table>
 <tr><th>方法</th><th>どんなもの</th><th>向いている人</th></tr>
 <tr><td>BaaS を使う</td><td>データベースとログインなどを、まとめて用意してくれるサービス（例：Supabase、Firebase）。自分でサーバーを作らなくてよい。</td><td>まず動くものを作りたい。はじめての人。</td></tr>
 <tr><td>自分でバックエンドを作る</td><td>Node.js や Python でサーバーのプログラムを書き、データベース（SQLite、PostgreSQL など）とつなぎ、サーバーを動かせるサービスに置く。</td><td>仕組みを深く学びたい。自由に作りたい。</td></tr>
 </table></div>
+<div class="file prompt"><div class="cmd-h">エージェントへの頼み方の例（相談だけ）</div><pre>このアプリの記録を、部員みんなのスマホで共有できるようにしたいです。
+docs/requirements.md の非機能要件（無料、個人情報は最小限）を守る方法を2つ比べて、
+それぞれ「必要な作業」「かかるお金」「気をつける安全のこと」を表にしてください。
+まだファイルは変更しないでください。</pre></div>
 <div class="box warn"><span class="t">秘密の鍵の扱い（いちばん大事）</span>
 <ul>
-  <li>データベースにつなぐためのパスワードや APIキーは、<b>リポジトリに入れません</b>。<code>.env</code> のような別ファイルに書き、そのファイル名を <code>.gitignore</code> に書いて Git の記録から外します。</li>
+  <li>データベースにつなぐためのパスワードや APIキーは、<b>リポジトリに入れません</b>。<code>.env</code> のような別ファイルに書き、そのファイル名を <code>.gitignore</code> に書いて Git の記録から外します（手順 37）。</li>
+  <li><b>鍵を AI との会話にそのまま貼りつけない</b>。AI に作業させるときも「鍵は .env から読む形にして。鍵の中身は私が自分で入れる」と頼みます。</li>
   <li>ブラウザで動く JavaScript に書いたものは、<b>だれでも読めます</b>。サービスが「公開してよい」としている鍵以外は、画面側に書いてはいけません。</li>
   <li>もし秘密の鍵を push してしまったら、ファイルを消すだけでは足りません（履歴に残る）。<b>すぐにその鍵を無効にして、新しい鍵を作り直します</b>。</li>
 </ul></div>
-<div class="file"><div class="cmd-h">.gitignore（例）</div><pre># 秘密の設定ファイルは Git で記録しない
-.env
-# パソコンが自動で作るファイル
-node_modules/
-.DS_Store</pre></div>
 </section>
 
-<!-- 36 -->
-<section class="step" id="s36">
-<h2><span class="no">36</span>チーム開発の1周を回す</h2>
+<!-- 41 -->
+<section class="step" id="s41">
+<h2><span class="no">41</span>AI と一緒に、チーム開発の1周を回す</h2>
 <p class="goal">ここまでの全部をつなげて、チームで同じ流れを何度も回せるようにする。</p>
 <figure class="fig">
-<svg viewBox="0 0 720 300" role="img" aria-label="要件定義から Issue、ブランチ、コミット、PR、自動チェック、レビュー、マージ、公開、そして次の Issue へと回る輪">
-  <defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0b7a84"/></marker></defs>
+<svg viewBox="0 0 720 300" role="img" aria-label="Issue、ブランチ、エージェントに頼む、人が確かめる、PR、レビュー、マージ、確認と回る輪。真ん中に要件と約束">
   <ellipse cx="360" cy="150" rx="250" ry="105" class="ln-ac"/>
   <g>
     <rect class="boxs" x="300" y="22" width="120" height="40" rx="20"/><text x="360" y="48" text-anchor="middle" class="b">① Issue</text>
     <rect class="boxs" x="520" y="60" width="150" height="40" rx="20"/><text x="595" y="86" text-anchor="middle" class="b">② ブランチ</text>
-    <rect class="boxs" x="545" y="130" width="160" height="40" rx="20"/><text x="625" y="156" text-anchor="middle" class="b">③ コミット・push</text>
-    <rect class="boxs" x="520" y="200" width="150" height="40" rx="20"/><text x="595" y="226" text-anchor="middle" class="b">④ PR</text>
-    <rect class="boxs-ac" x="290" y="238" width="140" height="40" rx="20"/><text x="360" y="264" text-anchor="middle" class="b">⑤ Actions ✓</text>
+    <rect class="boxs-ac" x="545" y="130" width="160" height="40" rx="20"/><text x="625" y="156" text-anchor="middle" class="b">③ AI に頼む</text>
+    <rect class="boxs" x="520" y="200" width="150" height="40" rx="20"/><text x="595" y="226" text-anchor="middle" class="b">④ 人が確かめる</text>
+    <rect class="boxs" x="290" y="238" width="140" height="40" rx="20"/><text x="360" y="264" text-anchor="middle" class="b">⑤ コミット・PR</text>
     <rect class="boxs" x="50" y="200" width="150" height="40" rx="20"/><text x="125" y="226" text-anchor="middle" class="b">⑥ レビュー</text>
     <rect class="boxs" x="15" y="130" width="160" height="40" rx="20"/><text x="95" y="156" text-anchor="middle" class="b">⑦ マージ</text>
-    <rect class="boxs" x="50" y="60" width="150" height="40" rx="20"/><text x="125" y="86" text-anchor="middle" class="b">⑧ 公開・確認</text>
+    <rect class="boxs" x="50" y="60" width="150" height="40" rx="20"/><text x="125" y="86" text-anchor="middle" class="b">⑧ main を最新に</text>
   </g>
-  <text x="360" y="146" text-anchor="middle" class="b">要件定義</text>
-  <text x="360" y="168" text-anchor="middle" class="small">docs/requirements.md と README の約束</text>
+  <text x="360" y="140" text-anchor="middle" class="b">要件と約束</text>
+  <text x="360" y="162" text-anchor="middle" class="small">docs/requirements.md・README・AGENTS.md</text>
 </svg>
-<figcaption>真ん中の要件と約束を見ながら、Issue 1件ごとに輪を1周する。</figcaption>
+<figcaption>真ん中の要件と約束を見ながら、Issue 1件ごとに輪を1周する。AI が働くのは ③ だけで、ほかは人間の仕事。</figcaption>
 </figure>
 <div class="tbl"><table>
-<tr><th>段階</th><th>すること</th><th>おもなコマンド</th></tr>
+<tr><th>段階</th><th>すること</th><th>おもなコマンド・頼み方</th></tr>
 <tr><td>① Issue</td><td>要件の1機能を1件にする。担当を決める。</td><td><code>gh issue create</code>、<code>gh issue edit 番号 --add-assignee "@me"</code></td></tr>
 <tr><td>② ブランチ</td><td>main を最新にしてからブランチを作る。</td><td><code>git switch main</code>、<code>git pull</code>、<code>git switch -c 番号-内容</code></td></tr>
-<tr><td>③ コミット・push</td><td>小さく区切ってコミット。差分を見てから。</td><td><code>git diff</code>、<code>git add</code>、<code>git commit -m</code>、<code>git push -u origin HEAD</code></td></tr>
-<tr><td>④ PR</td><td>説明に <code>Closes #番号</code>。</td><td><code>gh pr create</code></td></tr>
-<tr><td>⑤ Actions</td><td>✗ なら直してから。</td><td><code>gh pr checks --watch</code></td></tr>
-<tr><td>⑥ レビュー</td><td>自分以外の1人が確認する。</td><td><code>gh pr diff 番号</code>、<code>gh pr review 番号 --approve</code></td></tr>
-<tr><td>⑦ マージ</td><td>コンフリクトがあれば、出した人が解消する。</td><td><code>gh pr merge 番号 --merge --delete-branch</code></td></tr>
-<tr><td>⑧ 公開・確認</td><td>みんな main を pull。公開しているなら動作を確認。</td><td><code>git switch main</code>、<code>git pull</code></td></tr>
+<tr><td>③ AI に頼む</td><td>Issue 1件分だけを頼む。書く前に方針を説明させる。</td><td>「Issue #番号 を読んで実装して。書く前に方針を説明して OK を待って」</td></tr>
+<tr><td>④ 人が確かめる</td><td>完了条件どおりに動くか。頼んでいない変更がないか。説明できるか。</td><td>Live Preview、<code>git status</code>、<code>git diff</code></td></tr>
+<tr><td>⑤ コミット・PR</td><td>説明に <code>Closes #番号</code>。</td><td><code>git add</code>、<code>git commit -m</code>、<code>git push -u origin HEAD</code>、<code>gh pr create</code></td></tr>
+<tr><td>⑥ レビュー</td><td>自分以外の1人が、実際に動かして確認する。</td><td><code>gh pr checkout 番号</code>、<code>gh pr diff 番号</code>、<code>gh pr review 番号 --approve</code></td></tr>
+<tr><td>⑦ マージ</td><td>コンフリクトがあれば、出した人が解消する（手順 21）。</td><td><code>gh pr merge 番号 --merge --delete-branch</code></td></tr>
+<tr><td>⑧ main を最新に</td><td>全員が main を取りこんでから次の Issue へ。</td><td><code>git switch main</code>、<code>git pull</code></td></tr>
 </table></div>
-<div class="box ok"><span class="t">おつかれさまでした</span><p>ここまでできれば、Git と GitHub を使ったチーム開発の基本はひととおり身についています。あとは、この輪を何度も回して慣れていくことです。迷ったら <a href="komattara.html">困ったとき</a> のページを見てください。</p></div>
+<div class="box tip"><span class="t">もう一歩進みたいチームへ</span><p>PR のたびにテストを自動で動かす <b>GitHub Actions</b> や、完成したアプリをインターネットに公開する <b>GitHub Pages</b> は、<a href="hatten.html">発展の章</a> と <a href="ouyou.html#s23">応用の手順 23</a> にあります。エージェントに「この PR で動くテストを書いて」と頼み、Actions で毎回確かめる形にすると、AI のまちがいに早く気づけます。</p></div>
+<div class="box ok"><span class="t">おつかれさまでした</span><p>ここまでできれば、Git と GitHub と AI エージェントを使ったチーム開発の基本はひととおり身についています。AI が速く書いてくれるほど、「何を作るか決める力」と「確かめる力」が大事になります。この輪を何度も回して慣れていきましょう。迷ったら <a href="komattara.html">困ったとき</a> のページを見てください。</p></div>
 </section>
 
 <nav class="pager">
   <a href="hatten.html"><small>← 前の章</small>発展：private・Actions・Issue</a>
   <a class="next" href="komattara.html"><small>まとめ →</small>困ったとき・コマンド早見表</a>
 </nav>
-<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。</footer>
+<footer class="foot">はじめての Git と GitHub ／ 表示や手順は 2026年12月の時点で確認したものです。AI サービスの料金・上限・特典は変わることがあるので、公式のページで確かめてください。</footer>
 </div></main>
 </div>
 <script src="assets/app.js"></script>

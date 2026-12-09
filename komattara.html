@@ -99,6 +99,18 @@ git switch 新しいブランチ名</code></pre></div>
   <li>無料プランで private にしていると公開されません。</li>
 </ul></div></details>
 
+<details class="trouble"><summary>AI エージェントが、頼んでいないファイルまで変えてしまった</summary><div>
+<p>コミット前なら、元に戻せます。まず <code>git status</code> で変わったファイルを確かめ、いらない変更だけを戻します。</p>
+<div class="cmd"><div class="cmd-h">PowerShell</div><pre><code>git status
+git restore 戻したいファイル名</code></pre></div>
+<p><code>git restore</code> で戻した変更は取り返せないので、残したい変更のファイルには使わないでください。エージェントが新しく作ったいらないファイルは、VS Code のエクスプローラーから削除します。次からは「◯◯ のファイルだけを変えて」と範囲を書いて頼みます。</p></div></details>
+
+<details class="trouble"><summary>AI エージェントが「上限に達しました」と言って止まった</summary><div>
+<p>無料（またはプラン）で使える量を使い切りました。時間がたつと回復します（Antigravity CLI は <code>agy usage</code> で残りを確かめられます）。待っている間は、チームの別の人のエージェントで続けるか、人間ができる作業（差分の確認、レビュー、Issue の整理）を進めましょう。</p></div></details>
+
+<details class="trouble"><summary>agy / codex / claude が「認識されません」</summary><div>
+<p>インストールのあと、VS Code のウィンドウをすべて閉じて開き直してください。それでもだめならパソコンを再起動します。</p></div></details>
+
 <details class="trouble"><summary>パスワードや APIキーを push してしまった</summary><div>
 <p><b>すぐに、その鍵やパスワードを発行元で無効にして、新しいものに作り直してください。</b>ファイルを消してコミットしても、過去の記録に残っているので、だれかに見られた可能性があります。そのあとで先生やチームに相談しましょう。</p></div></details>
 </section>
@@ -140,6 +152,15 @@ git switch 新しいブランチ名</code></pre></div>
 <tr><td><code>gh issue create</code> ／ <code>gh issue list</code></td><td>Issue を作る・一覧</td></tr>
 <tr><td><code>gh issue develop 番号 --checkout</code></td><td>Issue につながったブランチを作って移る</td></tr>
 <tr><td><code>gh run list</code> ／ <code>gh run view --log-failed</code></td><td>Actions の結果・失敗の理由</td></tr>
+<tr><td><code>gh pr checkout 番号</code></td><td>その PR のブランチに切り替えて、手元で動かしてみる</td></tr>
+</table></div>
+<h3>コーディングエージェント</h3>
+<div class="tbl"><table>
+<tr><th>コマンド</th><th>すること</th></tr>
+<tr><td><code>agy</code></td><td>Antigravity CLI（Gemini）を、今いるフォルダで起動</td></tr>
+<tr><td><code>codex</code></td><td>Codex CLI（ChatGPT）を、今いるフォルダで起動</td></tr>
+<tr><td><code>claude</code></td><td>Claude Code（Claude）を、今いるフォルダで起動</td></tr>
+<tr><td><code>agy usage</code></td><td>Antigravity CLI の残りの使用量を見る</td></tr>
 </table></div>
 </section>
 

@@ -37,7 +37,7 @@
   }
 
   // ---------- 2) コピー ----------
-  document.querySelectorAll('.cmd').forEach((box) => {
+  document.querySelectorAll('.cmd, .prompt').forEach((box) => {
     const head = box.querySelector('.cmd-h');
     const pre = box.querySelector('pre');
     if (!head || !pre) return;
